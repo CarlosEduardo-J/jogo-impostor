@@ -800,7 +800,6 @@
   </div>
 
   <script>
-    // Banco de dados autoral com 22 temas e dicas específicas para cada palavra
     const DEFAULT_THEMES = {
       "Personagens": [
         { w: "Luffy", h: "Chapéu de Palha" },
@@ -820,7 +819,21 @@
         { w: "Walter White", h: "Química" },
         { w: "Zoro", h: "Três Espadas" },
         { w: "Geralt de Rívia", h: "Bruxo" },
-        { w: "Deadpool", h: "Regeneração" }
+        { w: "Deadpool", h: "Regeneração" },
+        { w: "Vegeta", h: "Orgulho" },
+        { w: "Itachi", h: "Corvos" },
+        { w: "Sonic", h: "Anéis" },
+        { w: "Link", h: "Ocarina" },
+        { w: "Master Chief", h: "Capacete" },
+        { w: "Joel Miller", h: "Violão" },
+        { w: "Leon Kennedy", h: "Raccoon City" },
+        { w: "Wolverine", h: "Garras" },
+        { w: "Capitão América", h: "Escudo" },
+        { w: "Thanos", h: "Manopla" },
+        { w: "Jack Sparrow", h: "Bússola" },
+        { w: "Gandalf", h: "Cajado" },
+        { w: "Homer Simpson", h: "Rosquinha" },
+        { w: "Bob Esponja", h: "Abacaxi" }
       ],
       "Games": [
         { w: "Minecraft", h: "Blocos" },
@@ -840,7 +853,21 @@
         { w: "Elden Ring", h: "Anel" },
         { w: "Resident Evil", h: "Vírus" },
         { w: "Pokémon", h: "Ginásio" },
-        { w: "Rocket League", h: "Turbo" }
+        { w: "Rocket League", h: "Turbo" },
+        { w: "Call of Duty", h: "Pelotão" },
+        { w: "Overwatch", h: "Carga" },
+        { w: "Genshin Impact", h: "Elementos" },
+        { w: "Hollow Knight", h: "Insetos" },
+        { w: "Cuphead", h: "Xícara" },
+        { w: "Cyberpunk 2077", h: "Implantes" },
+        { w: "The Witcher 3", h: "Medalhão" },
+        { w: "Terraria", h: "Escavação" },
+        { w: "Stardew Valley", h: "Fazenda" },
+        { w: "Clash Royale", h: "Elixir" },
+        { w: "Brawl Stars", h: "Gemas" },
+        { w: "Fall Guys", h: "Coroa" },
+        { w: "Dark Souls", h: "Fogueira" },
+        { w: "Street Fighter", h: "Fliperama" }
       ],
       "Filmes": [
         { w: "Interestelar", h: "Buraco Negro" },
@@ -856,7 +883,25 @@
         { w: "De Volta para o Futuro", h: "Relógio" },
         { w: "Tubarão", h: "Praia" },
         { w: "A Origem", h: "Pião" },
-        { w: "Gladiador", h: "Arena" }
+        { w: "Gladiador", h: "Arena" },
+        { w: "Star Wars", h: "Galáxia" },
+        { w: "Homem-Aranha no Aranhaverso", h: "Multiverso" },
+        { w: "Shrek", h: "Pântano" },
+        { w: "O Rei Leão", h: "Savana" },
+        { w: "Procurando Nemo", h: "Aquário" },
+        { w: "Ratatouille", h: "Cozinha" },
+        { w: "Up: Altas Aventuras", h: "Balões" },
+        { w: "O Lobo de Wall Street", h: "Bolsa" },
+        { w: "Corra!", h: "Hipnose" },
+        { w: "Parasita", h: "Porão" },
+        { w: "Mad Max", h: "Combustível" },
+        { w: "Pulp Fiction", h: "Maleta" },
+        { w: "Forrest Gump", h: "Banco" },
+        { w: "O Iluminado", h: "Hotel" },
+        { w: "Velozes e Furiosos", h: "Marcha" },
+        { w: "John Wick", h: "Cachorro" },
+        { w: "Duna", h: "Especiaria" },
+        { w: "Oppenheimer", h: "Reação" }
       ],
       "Séries": [
         { w: "Breaking Bad", h: "Deserto" },
@@ -870,7 +915,25 @@
         { w: "Black Mirror", h: "Tela" },
         { w: "Peaky Blinders", h: "Boina" },
         { w: "Dark", h: "Caverna" },
-        { w: "The Boys", h: "Capa" }
+        { w: "The Boys", h: "Capa" },
+        { w: "Vikings", h: "Navio" },
+        { w: "Prison Break", h: "Tatuagem" },
+        { w: "Lost", h: "Ilha" },
+        { w: "Supernatural", h: "Impala" },
+        { w: "Brooklyn Nine-Nine", h: "Distintivo" },
+        { w: "How I Met Your Mother", h: "Guarda-chuva" },
+        { w: "The Big Bang Theory", h: "Quadro Branco" },
+        { w: "Sherlock", h: "Casaco" },
+        { w: "Lucifer", h: "Boate" },
+        { w: "The Witcher", h: "Moeda" },
+        { w: "The Mandalorian", h: "Berço" },
+        { w: "Better Call Saul", h: "Escritório" },
+        { w: "Chernobyl", h: "Radiação" },
+        { w: "Wandinha", h: "Tranças" },
+        { w: "Cobra Kai", h: "Dojô" },
+        { w: "Rick and Morty", h: "Portal" },
+        { w: "Arcane", h: "Cristal" },
+        { w: "Dexter", h: "Lâmina" }
       ],
       "Animes": [
         { w: "One Piece", h: "Tesouro" },
@@ -884,7 +947,25 @@
         { w: "Hunter x Hunter", h: "Exame" },
         { w: "Pokémon", h: "Esfera" },
         { w: "Chainsaw Man", h: "Motosserra" },
-        { w: "Tokyo Ghoul", h: "Café" }
+        { w: "Tokyo Ghoul", h: "Café" },
+        { w: "Bleach", h: "Alma" },
+        { w: "My Hero Academia", h: "Individualidade" },
+        { w: "One Punch Man", h: "Careca" },
+        { w: "Spy x Family", h: "Missão" },
+        { w: "Vinland Saga", h: "Machado" },
+        { w: "Haikyuu!!", h: "Rede" },
+        { w: "Blue Lock", h: "Atacante" },
+        { w: "Black Clover", h: "Grimório" },
+        { w: "Fairy Tail", h: "Guilda" },
+        { w: "Sword Art Online", h: "Capacete" },
+        { w: "Mob Psycho 100", h: "Porcentagem" },
+        { w: "Dr. Stone", h: "Pedra" },
+        { w: "Solo Leveling", h: "Portal" },
+        { w: "Cavaleiros do Zodíaco", h: "Constelação" },
+        { w: "Yu-Gi-Oh!", h: "Baralho" },
+        { w: "JoJo's Bizarre Adventure", h: "Pose" },
+        { w: "Cowboy Bebop", h: "Recompensa" },
+        { w: "Neon Genesis Evangelion", h: "Robô" }
       ],
       "Lugares": [
         { w: "Aeroporto", h: "Portão" },
@@ -898,7 +979,25 @@
         { w: "Parque de Diversões", h: "Trilho" },
         { w: "Delegacia", h: "Boletim" },
         { w: "Estádio de Futebol", h: "Arquibancada" },
-        { w: "Padaria", h: "Fornada" }
+        { w: "Padaria", h: "Fornada" },
+        { w: "Shopping Center", h: "Escada Rolante" },
+        { w: "Farmácia", h: "Receita" },
+        { w: "Banco", h: "Cofre" },
+        { w: "Restaurante", h: "Cardápio" },
+        { w: "Hotel", h: "Recepção" },
+        { w: "Museu", h: "Moldura" },
+        { w: "Zoológico", h: "Recinto" },
+        { w: "Posto de Gasolina", h: "Bomba" },
+        { w: "Oficina Mecânica", h: "Elevador" },
+        { w: "Salão de Beleza", h: "Secador" },
+        { w: "Barbearia", h: "Navalha" },
+        { w: "Igreja", h: "Altar" },
+        { w: "Universidade", h: "Auditório" },
+        { w: "Estação de Metrô", h: "Catraca" },
+        { w: "Fazenda", h: "Celeiro" },
+        { w: "Cartório", h: "Carimbo" },
+        { w: "Aquário", h: "Vidro" },
+        { w: "Teatro", h: "Cortina" }
       ],
       "Comidas": [
         { w: "Churrasco", h: "Brasa" },
@@ -912,7 +1011,25 @@
         { w: "Açaí", h: "Tigela" },
         { w: "Coxinha", h: "Massa" },
         { w: "Pão de Queijo", h: "Forno" },
-        { w: "Strogonoff", h: "Creme" }
+        { w: "Strogonoff", h: "Creme" },
+        { w: "Tacos", h: "Tortilha" },
+        { w: "Macarrão", h: "Garfo" },
+        { w: "Sorvete", h: "Casquinha" },
+        { w: "Pipoca", h: "Balde" },
+        { w: "Cachorro-Quente", h: "Purê" },
+        { w: "Tapioca", h: "Frigideira" },
+        { w: "Pudim", h: "Calda" },
+        { w: "Bolo de Cenoura", h: "Cobertura" },
+        { w: "Panqueca", h: "Rolo" },
+        { w: "Omelete", h: "Clara" },
+        { w: "Esfiha", h: "Triângulo" },
+        { w: "Kibe", h: "Trigo" },
+        { w: "Paella", h: "Frutos do Mar" },
+        { w: "Croissant", h: "Folhado" },
+        { w: "Waffle", h: "Quadriculado" },
+        { w: "Donut", h: "Furo" },
+        { w: "Churros", h: "Doce de Leite" },
+        { w: "Pamonha", h: "Palha" }
       ],
       "Bebidas": [
         { w: "Café", h: "Grão" },
@@ -924,7 +1041,27 @@
         { w: "Água de Coco", h: "Canudo" },
         { w: "Vinho Tinto", h: "Rolha" },
         { w: "Milkshake", h: "Liquidificador" },
-        { w: "Chimarrão", h: "Cuia" }
+        { w: "Chimarrão", h: "Cuia" },
+        { w: "Tereré", h: "Gelo" },
+        { w: "Cappuccino", h: "Espuma" },
+        { w: "Chocolate Quente", h: "Inverno" },
+        { w: "Vitamina de Banana", h: "Aveia" },
+        { w: "Energético", h: "Lata" },
+        { w: "Água com Gás", h: "Limão" },
+        { w: "Limonada", h: "Jarra" },
+        { w: "Caldo de Cana", h: "Moenda" },
+        { w: "Champanhe", h: "Brinde" },
+        { w: "Whisky", h: "Barril" },
+        { w: "Tequila", h: "Sal" },
+        { w: "Mojito", h: "Hortelã" },
+        { w: "Smoothie", h: "Polpa" },
+        { w: "Chá de Camomila", h: "Sachê" },
+        { w: "Iogurte", h: "Fermentação" },
+        { w: "Achocolatado", h: "Caixinha" },
+        { w: "Suco de Uva", h: "Garrafa" },
+        { w: "Gin Tônica", h: "Taça" },
+        { w: "Matcha", h: "Pó Verde" },
+        { w: "Kombucha", h: "Probiótico" }
       ],
       "Animais": [
         { w: "Camaleão", h: "Camuflagem" },
@@ -938,7 +1075,25 @@
         { w: "Polvo", h: "Tentáculos" },
         { w: "Canguru", h: "Salto" },
         { w: "Jacaré", h: "Pântano" },
-        { w: "Abelha", h: "Colmeia" }
+        { w: "Abelha", h: "Colmeia" },
+        { w: "Leão", h: "Juba" },
+        { w: "Girafa", h: "Pescoço" },
+        { w: "Zebra", h: "Listras" },
+        { w: "Golfinho", h: "Onda" },
+        { w: "Baleia", h: "Oceano" },
+        { w: "Tartaruga", h: "Casco" },
+        { w: "Cobra", h: "Veneno" },
+        { w: "Aranha", h: "Canto" },
+        { w: "Morcego", h: "Caverna" },
+        { w: "Lobo", h: "Alcateia" },
+        { w: "Urso", h: "Hibernação" },
+        { w: "Cavalo", h: "Ferradura" },
+        { w: "Vaca", h: "Pasto" },
+        { w: "Porco", h: "Lama" },
+        { w: "Papagaio", h: "Repetir" },
+        { w: "Flamingo", h: "Lagoa" },
+        { w: "Preguiça", h: "Galho" },
+        { w: "Formiga", h: "Folha" }
       ],
       "Profissões": [
         { w: "Bombeiro", h: "Mangueira" },
@@ -952,7 +1107,25 @@
         { w: "Detetive", h: "Pista" },
         { w: "Eletricista", h: "Fiação" },
         { w: "Professor", h: "Quadro" },
-        { w: "Fotógrafo", h: "Lente" }
+        { w: "Fotógrafo", h: "Lente" },
+        { w: "Dentista", h: "Cadeira" },
+        { w: "Veterinário", h: "Clínica" },
+        { w: "Jornalista", h: "Reportagem" },
+        { w: "Programador", h: "Código" },
+        { w: "Engenheiro Civil", h: "Obra" },
+        { w: "Psicólogo", h: "Escuta" },
+        { w: "Farmacêutico", h: "Balcão" },
+        { w: "Motorista", h: "Volante" },
+        { w: "Padeiro", h: "Madrugada" },
+        { w: "Mecânico", h: "Chave" },
+        { w: "Jardineiro", h: "Poda" },
+        { w: "Bibliotecário", h: "Estante" },
+        { w: "Juiz", h: "Martelo" },
+        { w: "Ator", h: "Roteiro" },
+        { w: "Músico", h: "Partitura" },
+        { w: "Designer", h: "Paleta" },
+        { w: "Contador", h: "Imposto" },
+        { w: "Garçom", h: "Bandeja" }
       ],
       "Esportes": [
         { w: "Futebol", h: "Impedimento" },
@@ -964,7 +1137,27 @@
         { w: "Fórmula 1", h: "Pit Stop" },
         { w: "Surfe", h: "Prancha" },
         { w: "Skate", h: "Rampa" },
-        { w: "Xadrez", h: "Xeque" }
+        { w: "Xadrez", h: "Xeque" },
+        { w: "Judô", h: "Tatame" },
+        { w: "Ciclismo", h: "Pelotão" },
+        { w: "Atletismo", h: "Pista" },
+        { w: "Ginástica Artística", h: "Argolas" },
+        { w: "Golfe", h: "Taco" },
+        { w: "Beisebol", h: "Bastão" },
+        { w: "Futebol Americano", h: "Capacete" },
+        { w: "Handebol", h: "Área" },
+        { w: "Tênis de Mesa", h: "Bolinha" },
+        { w: "Escalada", h: "Corda" },
+        { w: "Esgrima", h: "Máscara" },
+        { w: "Remo", h: "Barco" },
+        { w: "Hipismo", h: "Obstáculo" },
+        { w: "Tiro com Arco", h: "Alvo" },
+        { w: "Badminton", h: "Peteca" },
+        { w: "Futsal", h: "Quadra" },
+        { w: "Vôlei de Praia", h: "Areia" },
+        { w: "Maratona", h: "Quilômetro" },
+        { w: "Snowboard", h: "Neve" },
+        { w: "Boliche", h: "Pinos" }
       ],
       "Objetos": [
         { w: "Guarda-chuva", h: "Vento" },
@@ -976,7 +1169,27 @@
         { w: "Lanterna", h: "Pilha" },
         { w: "Tesoura", h: "Lâmina" },
         { w: "Travesseiro", h: "Fronha" },
-        { w: "Bússola", h: "Norte" }
+        { w: "Bússola", h: "Norte" },
+        { w: "Cadeado", h: "Segredo" },
+        { w: "Óculos de Sol", h: "Armação" },
+        { w: "Carteira", h: "Documento" },
+        { w: "Garrafa Térmica", h: "Temperatura" },
+        { w: "Carregador", h: "Tomada" },
+        { w: "Controle Remoto", h: "Botão" },
+        { w: "Vassoura", h: "Cabo" },
+        { w: "Panela de Pressão", h: "Válvula" },
+        { w: "Liquidificador", h: "Copo" },
+        { w: "Grampeador", h: "Papel" },
+        { w: "Calculadora", h: "Número" },
+        { w: "Termômetro", h: "Graus" },
+        { w: "Binóculo", h: "Distância" },
+        { w: "Ampulheta", h: "Areia" },
+        { w: "Câmera Fotográfica", h: "Flash" },
+        { w: "Violão", h: "Cordas" },
+        { w: "Martelo", h: "Prego" },
+        { w: "Escada", h: "Degrau" },
+        { w: "Ventilador", h: "Hélice" },
+        { w: "Teclado", h: "Atalho" }
       ],
       "Países": [
         { w: "Brasil", h: "Samba" },
@@ -988,7 +1201,27 @@
         { w: "Austrália", h: "Ilha" },
         { w: "Canadá", h: "Xarope" },
         { w: "México", h: "Pimenta" },
-        { w: "Argentina", h: "Tango" }
+        { w: "Argentina", h: "Tango" },
+        { w: "Alemanha", h: "Castelo" },
+        { w: "Espanha", h: "Tourada" },
+        { w: "Portugal", h: "Azulejo" },
+        { w: "Reino Unido", h: "Coroa" },
+        { w: "China", h: "Muralha" },
+        { w: "Coreia do Sul", h: "Tecnologia" },
+        { w: "Índia", h: "Tempero" },
+        { w: "Rússia", h: "Inverno" },
+        { w: "Grécia", h: "Templo" },
+        { w: "Suíça", h: "Alpes" },
+        { w: "Holanda", h: "Tulipa" },
+        { w: "Noruega", h: "Fiorde" },
+        { w: "Chile", h: "Cordilheira" },
+        { w: "Peru", h: "Montanha" },
+        { w: "Colômbia", h: "Café" },
+        { w: "África do Sul", h: "Safári" },
+        { w: "Turquia", h: "Balão" },
+        { w: "Tailândia", h: "Templo" },
+        { w: "Nova Zelândia", h: "Ovelha" },
+        { w: "Irlanda", h: "Trevo" }
       ],
       "Cidades": [
         { w: "São Paulo", h: "Avenida" },
@@ -1000,89 +1233,27 @@
         { w: "Las Vegas", h: "Cassino" },
         { w: "Roma", h: "Ruínas" },
         { w: "Curitiba", h: "Parque" },
-        { w: "Dubai", h: "Ouro" }
-      ],
-      "Transportes": [
-        { w: "Submarino", h: "Profundidade" },
-        { w: "Helicóptero", h: "Hélice" },
-        { w: "Metrô", h: "Túnel" },
-        { w: "Navio Cruzeiro", h: "Convés" },
-        { w: "Motocicleta", h: "Capacete" },
-        { w: "Balão de Ar Quente", h: "Cesto" },
-        { w: "Bicicleta", h: "Pedal" },
-        { w: "Foguete", h: "Lançamento" },
-        { w: "Ambulância", h: "Sirene" },
-        { w: "Teleférico", h: "Cabo" }
-      ],
-      "Instrumentos Musicais": [
-        { w: "Violão", h: "Palheta" },
-        { w: "Bateria", h: "Baqueta" },
-        { w: "Piano", h: "Teclas" },
-        { w: "Saxofone", h: "Sopro" },
-        { w: "Violino", h: "Arco" },
-        { w: "Guitarra Elétrica", h: "Amplificador" },
-        { w: "Flauta", h: "Furos" },
-        { w: "Pandeiro", h: "Roda" }
-      ],
-      "Tecnologia": [
-        { w: "Inteligência Artificial", h: "Algoritmo" },
-        { w: "Wi-Fi", h: "Roteador" },
-        { w: "Smartphone", h: "Tela" },
-        { w: "Nuvem", h: "Servidor" },
-        { w: "Drone", h: "Controle" },
-        { w: "Realidade Virtual", h: "Óculos" },
-        { w: "Bluetooth", h: "Parear" },
-        { w: "Banco de Dados", h: "Tabela" }
-      ],
-      "Natureza": [
-        { w: "Vulcão", h: "Lava" },
-        { w: "Cachoeira", h: "Queda" },
-        { w: "Deserto", h: "Duna" },
-        { w: "Floresta Amazônica", h: "Rio" },
-        { w: "Aurora Boreal", h: "Luzes" },
-        { w: "Terremoto", h: "Placa" },
-        { w: "Arco-íris", h: "Chuva" },
-        { w: "Caverna", h: "Eco" }
-      ],
-      "Festa e Lazer": [
-        { w: "Karaokê", h: "Microfone" },
-        { w: "Acampamento", h: "Barraca" },
-        { w: "Churrasco na Piscina", h: "Boia" },
-        { w: "Carnaval", h: "Confete" },
-        { w: "Festa Junina", h: "Fogueira" },
-        { w: "Cinema em Casa", h: "Pipoca" },
-        { w: "Viagem de Carro", h: "Pedágio" },
-        { w: "Jogo de Tabuleiro", h: "Dado" }
-      ],
-      "Corpo Humano": [
-        { w: "Coração", h: "Batimento" },
-        { w: "Cérebro", h: "Neurônio" },
-        { w: "Pulmão", h: "Ar" },
-        { w: "Impressão Digital", h: "Dedo" },
-        { w: "Coluna Vertebral", h: "Postura" },
-        { w: "Olho", h: "Pupila" },
-        { w: "Estômago", h: "Digestão" },
-        { w: "Joelho", h: "Articulação" }
-      ],
-      "Superpoderes": [
-        { w: "Invisibilidade", h: "Sumir" },
-        { w: "Teletransporte", h: "Portal" },
-        { w: "Ler Mentes", h: "Pensamento" },
-        { w: "Superforça", h: "Peso" },
-        { w: "Voar", h: "Nuvens" },
-        { w: "Parar o Tempo", h: "Pausa" },
-        { w: "Viagem no Tempo", h: "Passado" },
-        { w: "Controlar o Fogo", h: "Chama" }
-      ],
-      "Escola e Faculdade": [
-        { w: "Prova Final", h: "Nota" },
-        { w: "Trabalho em Grupo", h: "Apresentação" },
-        { w: "Intervalo", h: "Sinal" },
-        { w: "TCC", h: "Banca" },
-        { w: "Caderno", h: "Folha" },
-        { w: "Laboratório", h: "Experimento" },
-        { w: "Formatura", h: "Diploma" },
-        { w: "Chamada", h: "Presença" }
+        { w: "Dubai", h: "Ouro" },
+        { w: "Salvador", h: "Pelourinho" },
+        { w: "Belo Horizonte", h: "Mercado" },
+        { w: "Florianópolis", h: "Ponte" },
+        { w: "Gramado", h: "Chocolate" },
+        { w: "Brasília", h: "Congresso" },
+        { w: "Los Angeles", h: "Cinema" },
+        { w: "Miami", h: "Palmeira" },
+        { w: "Barcelona", h: "Catedral" },
+        { w: "Madri", h: "Praça" },
+        { w: "Lisboa", h: "Bonde" },
+        { w: "Amsterdã", h: "Canal" },
+        { w: "Veneza", h: "Gôndola" },
+        { w: "Berlim", h: "Muro" },
+        { w: "Seul", h: "Palácio" },
+        { w: "Pequim", h: "Cidade Proibida" },
+        { w: "Cairo", h: "Pirâmide" },
+        { w: "Buenos Aires", h: "Obelisco" },
+        { w: "Santiago", h: "Neve" },
+        { w: "Toronto", h: "Torre" },
+        { w: "Sydney", h: "Ópera" }
       ]
     };
 
@@ -1092,7 +1263,7 @@
       playersCount: 4,
       impostorsCount: 1,
       playerNames: [],
-      hintMode: "specific", // 'specific' | 'theme' | 'none'
+      hintMode: "specific",
       selectedThemes: new Set(Object.keys(DEFAULT_THEMES)),
       allThemes: {},
       round: null,
@@ -1100,7 +1271,6 @@
       hasPeekedCurrent: false
     };
 
-    // Elementos DOM
     const screens = {
       setup: document.getElementById("screen-setup"),
       pass: document.getElementById("screen-pass"),
@@ -1183,7 +1353,6 @@
       renderNameInputs();
     }
 
-    // Controles de Jogadores / Impostores
     document.getElementById("btn-players-minus").onclick = () => {
       if (state.playersCount > 3) {
         state.playersCount--;
@@ -1210,12 +1379,10 @@
       }
     };
 
-    // Toggle nomes
     document.getElementById("toggle-names").onclick = () => {
       document.getElementById("names-list").classList.toggle("open");
     };
 
-    // Seletor de Modo de Dica
     document.querySelectorAll(".mode-option").forEach(opt => {
       opt.onclick = () => {
         document.querySelectorAll(".mode-option").forEach(o => o.classList.remove("selected"));
@@ -1224,7 +1391,6 @@
       };
     });
 
-    // Seleção em massa de temas
     document.getElementById("btn-select-all").onclick = () => {
       state.selectedThemes = new Set(Object.keys(state.allThemes));
       renderThemes();
@@ -1234,7 +1400,6 @@
       renderThemes();
     };
 
-    // Modal palavra personalizada
     const customModal = document.getElementById("custom-modal");
     document.getElementById("btn-open-custom").onclick = () => customModal.classList.add("open");
     document.getElementById("btn-close-custom").onclick = () => customModal.classList.remove("open");
@@ -1265,7 +1430,6 @@
       renderThemes();
     };
 
-    // Iniciar / Gerar Rodada
     function startRound() {
       const errorEl = document.getElementById("setup-error");
       if (state.selectedThemes.size === 0) {
@@ -1286,7 +1450,6 @@
         players.push(customName || `Jogador ${i + 1}`);
       }
 
-      // Sortear impostores
       const indices = Array.from({ length: state.playersCount }, (_, i) => i);
       for (let i = indices.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1294,7 +1457,6 @@
       }
       const impostorSet = new Set(indices.slice(0, state.impostorsCount));
 
-      // Definir texto da dica conforme modo escolhido
       let activeHintText = "Sem dica nesta rodada";
       if (state.hintMode === "specific") {
         activeHintText = randomEntry.h;
@@ -1351,13 +1513,11 @@
         hintEl.innerHTML = "Memorize a palavra e solte a carta antes de passar o celular.";
       }
 
-      // Resetar posição da carta
       const cover = document.getElementById("cover-card");
       cover.style.transition = "none";
       cover.style.transform = "translateY(0px)";
     }
 
-    // Lógica de arrastar a carta para cima (Touch + Mouse)
     (function setupCardSwipe() {
       const cover = document.getElementById("cover-card");
       let startY = 0;
@@ -1373,7 +1533,6 @@
       function onMove(y) {
         if (!dragging) return;
         const deltaY = y - startY;
-        // Permite arrastar apenas para cima (até -235px)
         currentY = Math.max(-235, Math.min(0, deltaY));
         cover.style.transform = `translateY(${currentY}px)`;
 
@@ -1432,7 +1591,6 @@
       document.getElementById("rev-impostors").textContent = impostorNames;
     }
 
-    // Sortear novamente quem começa
     document.getElementById("btn-reroll-starter").onclick = () => {
       const total = state.round.players.length;
       if (total <= 1) return;
@@ -1455,7 +1613,6 @@
     document.getElementById("btn-back-setup").onclick = () => showScreen("setup");
     document.getElementById("btn-abort-game").onclick = () => showScreen("setup");
 
-    // Inicialização
     loadThemes();
     updateCounters();
     renderThemes();
