@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quem é o Impostor? — Jogo de Grupo</title>
+  <style>
+    :root {
+      --bg-primary: #0f1117;
+      --bg-secondary: #181b24;
+      --bg-card: #212634;
+      --bg-card-front: #262c3d;
+      --accent: #6c5ce7;
+      --accent-hover: #7d6ff0;
+      --accent-soft: rgba(108, 92, 231, 0.16);
+      --danger: #ff4757;
+      --danger-soft: rgba(255, 71, 87, 0.16);
+      --success: #2ed573;
+      --success-soft: rgba(46, 213, 115, 0.16);
+      --warning: #ffa502;
+      --text-main: #f1f2f6;
+      --text-muted: #9aa0b4;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: calc(100vh - 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+
+    header {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: -8px;
+    }
+
+    .counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .counter-info strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .counter-info span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-main);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-circle:active {
+      transform: scale(0.93);
+    }
+
+    .counter-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* Seletor de Modo de Dica */
+    .hint-mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .mode-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .mode-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mode-option-text strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .mode-option-text span {
+      display: block;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mode-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-left: 10px;
+    }
+
+    .mode-option.selected .mode-radio {
+      border-color: var(--accent);
+    }
+
+    .mode-option.selected .mode-radio::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Nomes dos jogadores */
+    .names-toggle {
+      background: none;
+      border: none;
+      color: var(--accent-hover);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      padding: 2px 0;
+    }
+
+    .names-list {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .names-list.open {
+      display: flex;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+    }
+
+    /* Temas */
+    .theme-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-chip:hover {
+      color: var(--text-main);
+    }
+
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .theme-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .theme-count {
+      font-size: 0.72rem;
+      opacity: 0.75;
+    }
+
+    /* Botões principais */
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      width: 100%;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(255, 71, 87, 0.3);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Tela de Revelação (Arrastar Carta) */
+    .turn-banner {
+      text-align: center;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .turn-step {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+
+    .turn-player {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text-main);
+    }
+
+    .card-stage {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      user-select: none;
+      touch-action: none;
+    }
+
+    /* Camada secreta embaixo */
+    .secret-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at top, #23283a, #151822);
+    }
+
+    .role-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .role-badge.citizen {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .role-badge.impostor {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .secret-main-word {
+      font-size: 1.85rem;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .secret-sub-info {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      max-width: 290px;
+      line-height: 1.45;
+    }
+
+    .secret-sub-info strong {
+      color: var(--warning);
+    }
+
+    /* Capa arrastável por cima */
+    .cover-card {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, #2b3247 0%, #1d2231 100%);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      cursor: grab;
+      will-change: transform;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cover-card:active {
+      cursor: grabbing;
+    }
+
+    .swipe-icon {
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+      animation: bounceUp 1.6s infinite;
+    }
+
+    @keyframes bounceUp {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    .cover-card h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .cover-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      max-width: 240px;
+    }
+
+    /* Tela da Rodada e Sorteio Inicial */
+    .starter-box {
+      background: linear-gradient(145deg, rgba(108, 92, 231, 0.22), rgba(33, 38, 52, 0.9));
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .starter-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-hover);
+      font-weight: 800;
+    }
+
+    .starter-name {
+      font-size: 1.7rem;
+      font-weight: 900;
+      margin: 8px 0 4px;
+      color: #fff;
+    }
+
+    .starter-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .btn-reroll {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-reroll:active {
+      transform: scale(0.96);
+    }
+
+    .reveal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reveal-box.open {
+      display: flex;
+    }
+
+    .reveal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reveal-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.82rem;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>🕵️ Quem é o Impostor?</h1>
+      <p>Passe o celular, descubra a palavra e encontre quem está blefando</p>
+    </header>
+
+    <!-- TELA 1: CONFIGURAÇÃO -->
+    <section id="screen-setup" class="screen active">
+      <div class="panel">
+        <div class="panel-title">Jogadores e Impostores</div>
+
+        <div class="counter-row">
+          <div class="counter-info">
+            <strong>Jogadores</strong>
+            <span>Mínimo 3 • Máximo 20</span>
+          </div>
+          <div class="counter-controls">
+            <button class="btn-circle" id="btn-players-minus" aria-label="Diminuir jogadores">−</button>
+            <span class="counter-val" id="val-players">4</span>
+            <button class="btn-circle" id="btn-players-plus" aria-label="Aumentar jogadores">+</button>
+          </div>
+        </div>
+
+        <div class="counter-row">
+          <div class="counter-info">
+            <strong>Impostores</strong>
+            <span>Quantos não sabem a palavra</span>
+          </div>
+          <div class="counter-controls">
+            <button class="btn-circle" id="btn-impostors-minus" aria-label="Diminuir impostores">−</button>
+            <span class="counter-val" id="val-impostors">1</span>
+            <button class="btn-circle" id="btn-impostors-plus" aria-label="Aumentar impostores">+</button>
+          </div>
+        </div>
+
+        <button class="names-toggle" id="toggle-names">+ Personalizar nomes dos jogadores</button>
+        <div class="names-list" id="names-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Modo de Dica do Impostor</div>
+        <p class="panel-subtitle">Escolha o que o impostor vê na carta dele</p>
+
+        <div class="hint-mode-grid" id="hint-mode-grid">
+          <button type="button" class="mode-option selected" data-mode="specific">
+            <div class="mode-option-text">
+              <strong>Palavra-chave específica (Padrão)</strong>
+              <span>Ex: Se a palavra for Sasuke, a dica é "Sharingan"</span>
+            </div>
+            <div class="mode-radio"></div>
+          </button>
+
+          <button type="button" class="mode-option" data-mode="theme">
+            <div class="mode-option-text">
+              <strong>Apenas o Tema</strong>
+              <span>Ex: Mostra apenas "Tema: Personagens"</span>
+            </div>
+            <div class="mode-radio"></div>
+          </button>
+
+          <button type="button" class="mode-option" data-mode="none">
+            <div class="mode-option-text">
+              <strong>Sem dica (Modo Difícil)</strong>
+              <span>O impostor não recebe nenhuma pista</span>
+            </div>
+            <div class="mode-radio"></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Temas da Partida</span>
+          <span id="selected-themes-count" style="font-size:0.8rem; color:var(--accent-hover);">0 selecionados</span>
+        </div>
+
+        <div class="theme-actions">
+          <button type="button" class="btn-chip" id="btn-select-all">Selecionar todos</button>
+          <button type="button" class="btn-chip" id="btn-clear-all">Limpar</button>
+          <button type="button" class="btn-chip" id="btn-open-custom">+ Criar palavra/tema</button>
+        </div>
+
+        <div class="themes-grid" id="themes-grid"></div>
+      </div>
+
+      <p class="error-msg" id="setup-error"></p>
+      <button class="btn-primary" id="btn-start-game">Iniciar Partida</button>
+    </section>
+
+    <!-- TELA 2: DISTRIBUIÇÃO DE CARTAS -->
+    <section id="screen-pass" class="screen">
+      <div class="turn-banner">
+        <div class="turn-step" id="pass-progress">Jogador 1 de 4</div>
+        <div class="turn-player" id="pass-player-name">Jogador 1</div>
+      </div>
+
+      <div class="card-stage" id="card-stage">
+        <div class="secret-layer" id="secret-layer">
+          <span class="role-badge citizen" id="secret-badge">Palavra Secreta</span>
+          <div class="secret-main-word" id="secret-word">---</div>
+          <div class="secret-sub-info" id="secret-hint">---</div>
+        </div>
+
+        <div class="cover-card" id="cover-card">
+          <div class="swipe-icon">☝️</div>
+          <h3>Segure e arraste para cima</h3>
+          <p>Veja sua carta em segredo e solte para esconder novamente</p>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-next-player" disabled style="opacity: 0.45;">
+        Próximo Jogador
+      </button>
+      <button class="btn-secondary" id="btn-abort-game">Voltar ao Menu</button>
+    </section>
+
+    <!-- TELA 3: RODADA EM ANDAMENTO + SORTEIO DE QUEM COMEÇA -->
+    <section id="screen-play" class="screen">
+      <div class="starter-box">
+        <div class="starter-label">🎲 Quem começa falando</div>
+        <div class="starter-name" id="starter-player-name">Jogador 1</div>
+        <div class="starter-desc">Dê uma dica curta sobre a palavra sem entregar demais!</div>
+        <button type="button" class="btn-reroll" id="btn-reroll-starter">🔄 Sortear novamente</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Regras rápidas da rodada</div>
+        <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.5;">
+          1. A partir de quem foi sorteado, cada jogador diz uma palavra ou frase curta relacionada ao segredo.<br>
+          2. O impostor deve blefar usando a dica recebida para se misturar.<br>
+          3. Ao fim da rodada de falas, votem em quem vocês acham que é o impostor.
+        </p>
+      </div>
+
+      <button class="btn-danger" id="btn-toggle-reveal">Revelar Impostor e Palavra</button>
+
+      <div class="reveal-box" id="reveal-box">
+        <div class="reveal-item">
+          <span style="color:var(--text-muted);">Tema sorteado:</span>
+          <strong id="rev-theme">-</strong>
+        </div>
+        <div class="reveal-item">
+          <span style="color:var(--text-muted);">Palavra secreta:</span>
+          <strong id="rev-word" style="color:var(--success);">-</strong>
+        </div>
+        <div class="reveal-item">
+          <span style="color:var(--text-muted);">Dica do impostor:</span>
+          <strong id="rev-hint" style="color:var(--warning);">-</strong>
+        </div>
+        <div class="reveal-item">
+          <span style="color:var(--text-muted);">Impostor(es):</span>
+          <strong id="rev-impostors" style="color:var(--danger);">-</strong>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-play-again">Nova Rodada (Mesmos Jogadores)</button>
+      <button class="btn-secondary" id="btn-back-setup">Alterar Configurações</button>
+    </section>
+  </div>
+
+  <!-- MODAL ADICIONAR PALAVRA PERSONALIZADA -->
+  <div class="modal-backdrop" id="custom-modal">
+    <div class="modal-card">
+      <div class="panel-title">Adicionar Palavra Personalizada</div>
+      <p class="panel-subtitle">Fica salva no navegador para as próximas partidas</p>
+
+      <input type="text" class="input-field" id="custom-theme-input" placeholder="Tema (ex: Amigos da Faculdade)" />
+      <input type="text" class="input-field" id="custom-word-input" placeholder="Palavra secreta (ex: Cantina)" />
+      <input type="text" class="input-field" id="custom-hint-input" placeholder="Dica específica do impostor (ex: Intervalo)" />
+
+      <div style="display:flex; gap:8px; margin-top:4px;">
+        <button type="button" class="btn-secondary" id="btn-close-custom">Cancelar</button>
+        <button type="button" class="btn-primary" id="btn-save-custom">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Banco de dados autoral com 22 temas e dicas específicas para cada palavra
+    const DEFAULT_THEMES = {
+      "Personagens": [
+        { w: "Luffy", h: "Chapéu de Palha" },
+        { w: "Sasuke", h: "Sharingan" },
+        { w: "Cavaleiro das Trevas", h: "Gotham" },
+        { w: "Naruto", h: "Raposa" },
+        { w: "Goku", h: "Esferas" },
+        { w: "Homem-Aranha", h: "Teia" },
+        { w: "Darth Vader", h: "Respiração" },
+        { w: "Harry Potter", h: "Cicatriz" },
+        { w: "Coringa", h: "Carta" },
+        { w: "Sherlock Holmes", h: "Lupa" },
+        { w: "Kratos", h: "Lâminas" },
+        { w: "Mario", h: "Cogumelo" },
+        { w: "Pikachu", h: "Raio" },
+        { w: "Homem de Ferro", h: "Armadura" },
+        { w: "Walter White", h: "Química" },
+        { w: "Zoro", h: "Três Espadas" },
+        { w: "Geralt de Rívia", h: "Bruxo" },
+        { w: "Deadpool", h: "Regeneração" }
+      ],
+      "Games": [
+        { w: "Minecraft", h: "Blocos" },
+        { w: "Valorant", h: "Agentes" },
+        { w: "Grand Theft Auto", h: "Estrelas" },
+        { w: "League of Legends", h: "Torres" },
+        { w: "Counter-Strike", h: "Desarmar" },
+        { w: "Fortnite", h: "Construção" },
+        { w: "The Legend of Zelda", h: "Triforce" },
+        { w: "Red Dead Redemption", h: "Velho Oeste" },
+        { w: "FIFA / EA FC", h: "Escanteio" },
+        { w: "Among Us", h: "Tubulação" },
+        { w: "God of War", h: "Mitologia" },
+        { w: "The Last of Us", h: "Fungos" },
+        { w: "Free Fire", h: "Paraquedas" },
+        { w: "Roblox", h: "Avatares" },
+        { w: "Elden Ring", h: "Anel" },
+        { w: "Resident Evil", h: "Vírus" },
+        { w: "Pokémon", h: "Ginásio" },
+        { w: "Rocket League", h: "Turbo" }
+      ],
+      "Filmes": [
+        { w: "Interestelar", h: "Buraco Negro" },
+        { w: "Titanic", h: "Iceberg" },
+        { w: "Matrix", h: "Pílula" },
+        { w: "O Poderoso Chefão", h: "Máfia" },
+        { w: "Jurassic Park", h: "Fóssil" },
+        { w: "Avatar", h: "Pandora" },
+        { w: "Clube da Luta", h: "Sabonete" },
+        { w: "O Senhor dos Anéis", h: "Vulcão" },
+        { w: "Toy Story", h: "Brinquedos" },
+        { w: "Vingadores", h: "Joias" },
+        { w: "De Volta para o Futuro", h: "Relógio" },
+        { w: "Tubarão", h: "Praia" },
+        { w: "A Origem", h: "Pião" },
+        { w: "Gladiador", h: "Arena" }
+      ],
+      "Séries": [
+        { w: "Breaking Bad", h: "Deserto" },
+        { w: "Stranger Things", h: "Bicicleta" },
+        { w: "Game of Thrones", h: "Inverno" },
+        { w: "La Casa de Papel", h: "Máscara" },
+        { w: "The Office", h: "Papelaria" },
+        { w: "Friends", h: "Sofá" },
+        { w: "Round 6", h: "Boneca" },
+        { w: "The Walking Dead", h: "Horda" },
+        { w: "Black Mirror", h: "Tela" },
+        { w: "Peaky Blinders", h: "Boina" },
+        { w: "Dark", h: "Caverna" },
+        { w: "The Boys", h: "Capa" }
+      ],
+      "Animes": [
+        { w: "One Piece", h: "Tesouro" },
+        { w: "Naruto Shippuden", h: "Vila" },
+        { w: "Attack on Titan", h: "Muralha" },
+        { w: "Death Note", h: "Caderno" },
+        { w: "Dragon Ball Z", h: "Gravidade" },
+        { w: "Demon Slayer", h: "Respiração" },
+        { w: "Jujutsu Kaisen", h: "Maldição" },
+        { w: "Fullmetal Alchemist", h: "Troca" },
+        { w: "Hunter x Hunter", h: "Exame" },
+        { w: "Pokémon", h: "Esfera" },
+        { w: "Chainsaw Man", h: "Motosserra" },
+        { w: "Tokyo Ghoul", h: "Café" }
+      ],
+      "Lugares": [
+        { w: "Aeroporto", h: "Portão" },
+        { w: "Hospital", h: "Plantão" },
+        { w: "Biblioteca", h: "Silêncio" },
+        { w: "Academia", h: "Anilha" },
+        { w: "Cinema", h: "Poltrona" },
+        { w: "Praia", h: "Maré" },
+        { w: "Supermercado", h: "Carrinho" },
+        { w: "Cemitério", h: "Lápide" },
+        { w: "Parque de Diversões", h: "Trilho" },
+        { w: "Delegacia", h: "Boletim" },
+        { w: "Estádio de Futebol", h: "Arquibancada" },
+        { w: "Padaria", h: "Fornada" }
+      ],
+      "Comidas": [
+        { w: "Churrasco", h: "Brasa" },
+        { w: "Pizza", h: "Fatia" },
+        { w: "Sushi", h: "Alga" },
+        { w: "Feijoada", h: "Panela" },
+        { w: "Hambúrguer", h: "Chapa" },
+        { w: "Lasanha", h: "Camadas" },
+        { w: "Pastel", h: "Feira" },
+        { w: "Brigadeiro", h: "Granulado" },
+        { w: "Açaí", h: "Tigela" },
+        { w: "Coxinha", h: "Massa" },
+        { w: "Pão de Queijo", h: "Forno" },
+        { w: "Strogonoff", h: "Creme" }
+      ],
+      "Bebidas": [
+        { w: "Café", h: "Grão" },
+        { w: "Caipirinha", h: "Pilão" },
+        { w: "Cerveja", h: "Colarinho" },
+        { w: "Suco de Laranja", h: "Espremedor" },
+        { w: "Refrigerante", h: "Gás" },
+        { w: "Chá Gelado", h: "Infusão" },
+        { w: "Água de Coco", h: "Canudo" },
+        { w: "Vinho Tinto", h: "Rolha" },
+        { w: "Milkshake", h: "Liquidificador" },
+        { w: "Chimarrão", h: "Cuia" }
+      ],
+      "Animais": [
+        { w: "Camaleão", h: "Camuflagem" },
+        { w: "Tubarão", h: "Barbatana" },
+        { w: "Coruja", h: "Noturno" },
+        { w: "Elefante", h: "Memória" },
+        { w: "Pinguim", h: "Gelo" },
+        { w: "Cachorro", h: "Coleira" },
+        { w: "Gato", h: "Bigode" },
+        { w: "Águia", h: "Ninho" },
+        { w: "Polvo", h: "Tentáculos" },
+        { w: "Canguru", h: "Salto" },
+        { w: "Jacaré", h: "Pântano" },
+        { w: "Abelha", h: "Colmeia" }
+      ],
+      "Profissões": [
+        { w: "Bombeiro", h: "Mangueira" },
+        { w: "Cirurgião", h: "Bisturi" },
+        { w: "Astronauta", h: "Órbita" },
+        { w: "Advogado", h: "Tribunal" },
+        { w: "Arquiteto", h: "Planta" },
+        { w: "Analista de Dados", h: "Planilha" },
+        { w: "Piloto de Avião", h: "Cabine" },
+        { w: "Cozinheiro", h: "Avental" },
+        { w: "Detetive", h: "Pista" },
+        { w: "Eletricista", h: "Fiação" },
+        { w: "Professor", h: "Quadro" },
+        { w: "Fotógrafo", h: "Lente" }
+      ],
+      "Esportes": [
+        { w: "Futebol", h: "Impedimento" },
+        { w: "Basquete", h: "Garrafão" },
+        { w: "Vôlei", h: "Manchete" },
+        { w: "Tênis", h: "Raquete" },
+        { w: "Natação", h: "Raia" },
+        { w: "Boxe", h: "Ringue" },
+        { w: "Fórmula 1", h: "Pit Stop" },
+        { w: "Surfe", h: "Prancha" },
+        { w: "Skate", h: "Rampa" },
+        { w: "Xadrez", h: "Xeque" }
+      ],
+      "Objetos": [
+        { w: "Guarda-chuva", h: "Vento" },
+        { w: "Espelho", h: "Reflexo" },
+        { w: "Relógio de Pulso", h: "Ponteiro" },
+        { w: "Chave de Fenda", h: "Parafuso" },
+        { w: "Fone de Ouvido", h: "Volume" },
+        { w: "Mochila", h: "Alça" },
+        { w: "Lanterna", h: "Pilha" },
+        { w: "Tesoura", h: "Lâmina" },
+        { w: "Travesseiro", h: "Fronha" },
+        { w: "Bússola", h: "Norte" }
+      ],
+      "Países": [
+        { w: "Brasil", h: "Samba" },
+        { w: "Japão", h: "Trem-bala" },
+        { w: "Egito", h: "Deserto" },
+        { w: "Itália", h: "Bota" },
+        { w: "França", h: "Torre" },
+        { w: "Estados Unidos", h: "Águia" },
+        { w: "Austrália", h: "Ilha" },
+        { w: "Canadá", h: "Xarope" },
+        { w: "México", h: "Pimenta" },
+        { w: "Argentina", h: "Tango" }
+      ],
+      "Cidades": [
+        { w: "São Paulo", h: "Avenida" },
+        { w: "Rio de Janeiro", h: "Calçadão" },
+        { w: "Tóquio", h: "Neon" },
+        { w: "Nova York", h: "Arranha-céu" },
+        { w: "Paris", h: "Museu" },
+        { w: "Londres", h: "Neblina" },
+        { w: "Las Vegas", h: "Cassino" },
+        { w: "Roma", h: "Ruínas" },
+        { w: "Curitiba", h: "Parque" },
+        { w: "Dubai", h: "Ouro" }
+      ],
+      "Transportes": [
+        { w: "Submarino", h: "Profundidade" },
+        { w: "Helicóptero", h: "Hélice" },
+        { w: "Metrô", h: "Túnel" },
+        { w: "Navio Cruzeiro", h: "Convés" },
+        { w: "Motocicleta", h: "Capacete" },
+        { w: "Balão de Ar Quente", h: "Cesto" },
+        { w: "Bicicleta", h: "Pedal" },
+        { w: "Foguete", h: "Lançamento" },
+        { w: "Ambulância", h: "Sirene" },
+        { w: "Teleférico", h: "Cabo" }
+      ],
+      "Instrumentos Musicais": [
+        { w: "Violão", h: "Palheta" },
+        { w: "Bateria", h: "Baqueta" },
+        { w: "Piano", h: "Teclas" },
+        { w: "Saxofone", h: "Sopro" },
+        { w: "Violino", h: "Arco" },
+        { w: "Guitarra Elétrica", h: "Amplificador" },
+        { w: "Flauta", h: "Furos" },
+        { w: "Pandeiro", h: "Roda" }
+      ],
+      "Tecnologia": [
+        { w: "Inteligência Artificial", h: "Algoritmo" },
+        { w: "Wi-Fi", h: "Roteador" },
+        { w: "Smartphone", h: "Tela" },
+        { w: "Nuvem", h: "Servidor" },
+        { w: "Drone", h: "Controle" },
+        { w: "Realidade Virtual", h: "Óculos" },
+        { w: "Bluetooth", h: "Parear" },
+        { w: "Banco de Dados", h: "Tabela" }
+      ],
+      "Natureza": [
+        { w: "Vulcão", h: "Lava" },
+        { w: "Cachoeira", h: "Queda" },
+        { w: "Deserto", h: "Duna" },
+        { w: "Floresta Amazônica", h: "Rio" },
+        { w: "Aurora Boreal", h: "Luzes" },
+        { w: "Terremoto", h: "Placa" },
+        { w: "Arco-íris", h: "Chuva" },
+        { w: "Caverna", h: "Eco" }
+      ],
+      "Festa e Lazer": [
+        { w: "Karaokê", h: "Microfone" },
+        { w: "Acampamento", h: "Barraca" },
+        { w: "Churrasco na Piscina", h: "Boia" },
+        { w: "Carnaval", h: "Confete" },
+        { w: "Festa Junina", h: "Fogueira" },
+        { w: "Cinema em Casa", h: "Pipoca" },
+        { w: "Viagem de Carro", h: "Pedágio" },
+        { w: "Jogo de Tabuleiro", h: "Dado" }
+      ],
+      "Corpo Humano": [
+        { w: "Coração", h: "Batimento" },
+        { w: "Cérebro", h: "Neurônio" },
+        { w: "Pulmão", h: "Ar" },
+        { w: "Impressão Digital", h: "Dedo" },
+        { w: "Coluna Vertebral", h: "Postura" },
+        { w: "Olho", h: "Pupila" },
+        { w: "Estômago", h: "Digestão" },
+        { w: "Joelho", h: "Articulação" }
+      ],
+      "Superpoderes": [
+        { w: "Invisibilidade", h: "Sumir" },
+        { w: "Teletransporte", h: "Portal" },
+        { w: "Ler Mentes", h: "Pensamento" },
+        { w: "Superforça", h: "Peso" },
+        { w: "Voar", h: "Nuvens" },
+        { w: "Parar o Tempo", h: "Pausa" },
+        { w: "Viagem no Tempo", h: "Passado" },
+        { w: "Controlar o Fogo", h: "Chama" }
+      ],
+      "Escola e Faculdade": [
+        { w: "Prova Final", h: "Nota" },
+        { w: "Trabalho em Grupo", h: "Apresentação" },
+        { w: "Intervalo", h: "Sinal" },
+        { w: "TCC", h: "Banca" },
+        { w: "Caderno", h: "Folha" },
+        { w: "Laboratório", h: "Experimento" },
+        { w: "Formatura", h: "Diploma" },
+        { w: "Chamada", h: "Presença" }
+      ]
+    };
+
+    const STORAGE_KEY = "impostor_custom_themes_v2";
+
+    let state = {
+      playersCount: 4,
+      impostorsCount: 1,
+      playerNames: [],
+      hintMode: "specific", // 'specific' | 'theme' | 'none'
+      selectedThemes: new Set(Object.keys(DEFAULT_THEMES)),
+      allThemes: {},
+      round: null,
+      currentTurn: 0,
+      hasPeekedCurrent: false
+    };
+
+    // Elementos DOM
+    const screens = {
+      setup: document.getElementById("screen-setup"),
+      pass: document.getElementById("screen-pass"),
+      play: document.getElementById("screen-play")
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function loadThemes() {
+      const merged = JSON.parse(JSON.stringify(DEFAULT_THEMES));
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        for (const [theme, items] of Object.entries(saved)) {
+          if (!merged[theme]) merged[theme] = [];
+          merged[theme].push(...items);
+        }
+      } catch (e) {
+        console.warn("Erro ao carregar temas personalizados:", e);
+      }
+      state.allThemes = merged;
+      state.selectedThemes = new Set(Object.keys(merged));
+    }
+
+    function renderThemes() {
+      const grid = document.getElementById("themes-grid");
+      grid.innerHTML = "";
+      const keys = Object.keys(state.allThemes);
+
+      keys.forEach(theme => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isSelected = state.selectedThemes.has(theme);
+        btn.className = "theme-btn" + (isSelected ? " selected" : "");
+        btn.innerHTML = `
+          <span>${theme}</span>
+          <span class="theme-count">${state.allThemes[theme].length}</span>
+        `;
+        btn.onclick = () => {
+          if (state.selectedThemes.has(theme)) {
+            state.selectedThemes.delete(theme);
+          } else {
+            state.selectedThemes.add(theme);
+          }
+          renderThemes();
+        };
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("selected-themes-count").textContent =
+        `${state.selectedThemes.size} de ${keys.length} selecionados`;
+    }
+
+    function renderNameInputs() {
+      const list = document.getElementById("names-list");
+      list.innerHTML = "";
+      for (let i = 0; i < state.playersCount; i++) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "input-field";
+        input.placeholder = `Jogador ${i + 1}`;
+        input.value = state.playerNames[i] || "";
+        input.oninput = (e) => {
+          state.playerNames[i] = e.target.value;
+        };
+        list.appendChild(input);
+      }
+    }
+
+    function updateCounters() {
+      const maxImpostors = Math.max(1, Math.floor((state.playersCount - 1) / 2));
+      if (state.impostorsCount > maxImpostors) {
+        state.impostorsCount = maxImpostors;
+      }
+      document.getElementById("val-players").textContent = state.playersCount;
+      document.getElementById("val-impostors").textContent = state.impostorsCount;
+      renderNameInputs();
+    }
+
+    // Controles de Jogadores / Impostores
+    document.getElementById("btn-players-minus").onclick = () => {
+      if (state.playersCount > 3) {
+        state.playersCount--;
+        updateCounters();
+      }
+    };
+    document.getElementById("btn-players-plus").onclick = () => {
+      if (state.playersCount < 20) {
+        state.playersCount++;
+        updateCounters();
+      }
+    };
+    document.getElementById("btn-impostors-minus").onclick = () => {
+      if (state.impostorsCount > 1) {
+        state.impostorsCount--;
+        updateCounters();
+      }
+    };
+    document.getElementById("btn-impostors-plus").onclick = () => {
+      const maxImpostors = Math.max(1, Math.floor((state.playersCount - 1) / 2));
+      if (state.impostorsCount < maxImpostors) {
+        state.impostorsCount++;
+        updateCounters();
+      }
+    };
+
+    // Toggle nomes
+    document.getElementById("toggle-names").onclick = () => {
+      document.getElementById("names-list").classList.toggle("open");
+    };
+
+    // Seletor de Modo de Dica
+    document.querySelectorAll(".mode-option").forEach(opt => {
+      opt.onclick = () => {
+        document.querySelectorAll(".mode-option").forEach(o => o.classList.remove("selected"));
+        opt.classList.add("selected");
+        state.hintMode = opt.dataset.mode;
+      };
+    });
+
+    // Seleção em massa de temas
+    document.getElementById("btn-select-all").onclick = () => {
+      state.selectedThemes = new Set(Object.keys(state.allThemes));
+      renderThemes();
+    };
+    document.getElementById("btn-clear-all").onclick = () => {
+      state.selectedThemes.clear();
+      renderThemes();
+    };
+
+    // Modal palavra personalizada
+    const customModal = document.getElementById("custom-modal");
+    document.getElementById("btn-open-custom").onclick = () => customModal.classList.add("open");
+    document.getElementById("btn-close-custom").onclick = () => customModal.classList.remove("open");
+
+    document.getElementById("btn-save-custom").onclick = () => {
+      const theme = document.getElementById("custom-theme-input").value.trim();
+      const word = document.getElementById("custom-word-input").value.trim();
+      const hint = document.getElementById("custom-hint-input").value.trim();
+
+      if (!theme || !word) return;
+
+      const entry = { w: word, h: hint || theme };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (!saved[theme]) saved[theme] = [];
+        saved[theme].push(entry);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch (e) {}
+
+      if (!state.allThemes[theme]) state.allThemes[theme] = [];
+      state.allThemes[theme].push(entry);
+      state.selectedThemes.add(theme);
+
+      document.getElementById("custom-theme-input").value = "";
+      document.getElementById("custom-word-input").value = "";
+      document.getElementById("custom-hint-input").value = "";
+      customModal.classList.remove("open");
+      renderThemes();
+    };
+
+    // Iniciar / Gerar Rodada
+    function startRound() {
+      const errorEl = document.getElementById("setup-error");
+      if (state.selectedThemes.size === 0) {
+        errorEl.textContent = "Selecione pelo menos 1 tema para começar.";
+        errorEl.style.display = "block";
+        return;
+      }
+      errorEl.style.display = "none";
+
+      const chosenThemes = Array.from(state.selectedThemes);
+      const randomTheme = chosenThemes[Math.floor(Math.random() * chosenThemes.length)];
+      const wordsList = state.allThemes[randomTheme];
+      const randomEntry = wordsList[Math.floor(Math.random() * wordsList.length)];
+
+      const players = [];
+      for (let i = 0; i < state.playersCount; i++) {
+        const customName = (state.playerNames[i] || "").trim();
+        players.push(customName || `Jogador ${i + 1}`);
+      }
+
+      // Sortear impostores
+      const indices = Array.from({ length: state.playersCount }, (_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      const impostorSet = new Set(indices.slice(0, state.impostorsCount));
+
+      // Definir texto da dica conforme modo escolhido
+      let activeHintText = "Sem dica nesta rodada";
+      if (state.hintMode === "specific") {
+        activeHintText = randomEntry.h;
+      } else if (state.hintMode === "theme") {
+        activeHintText = `Tema: ${randomTheme}`;
+      }
+
+      state.round = {
+        theme: randomTheme,
+        word: randomEntry.w,
+        specificHint: randomEntry.h,
+        activeHintText,
+        players,
+        impostorSet,
+        starterIndex: Math.floor(Math.random() * state.playersCount)
+      };
+
+      state.currentTurn = 0;
+      prepareTurnScreen();
+      showScreen("pass");
+    }
+
+    function prepareTurnScreen() {
+      const { players, impostorSet, word, theme, activeHintText } = state.round;
+      const idx = state.currentTurn;
+      const isImpostor = impostorSet.has(idx);
+
+      state.hasPeekedCurrent = false;
+      const nextBtn = document.getElementById("btn-next-player");
+      nextBtn.disabled = true;
+      nextBtn.style.opacity = "0.45";
+      nextBtn.textContent = idx === players.length - 1 ? "Começar Rodada" : "Próximo Jogador";
+
+      document.getElementById("pass-progress").textContent = `Jogador ${idx + 1} de ${players.length}`;
+      document.getElementById("pass-player-name").textContent = players[idx];
+
+      const badge = document.getElementById("secret-badge");
+      const wordEl = document.getElementById("secret-word");
+      const hintEl = document.getElementById("secret-hint");
+
+      if (isImpostor) {
+        badge.className = "role-badge impostor";
+        badge.textContent = "Você é o Impostor!";
+        wordEl.textContent = "???";
+        if (state.hintMode === "none") {
+          hintEl.innerHTML = "Nenhuma dica ativa. Ouça os outros com atenção!";
+        } else {
+          hintEl.innerHTML = `Sua dica para blefar:<br><strong>${activeHintText}</strong>`;
+        }
+      } else {
+        badge.className = "role-badge citizen";
+        badge.textContent = `Tema: ${theme}`;
+        wordEl.textContent = word;
+        hintEl.innerHTML = "Memorize a palavra e solte a carta antes de passar o celular.";
+      }
+
+      // Resetar posição da carta
+      const cover = document.getElementById("cover-card");
+      cover.style.transition = "none";
+      cover.style.transform = "translateY(0px)";
+    }
+
+    // Lógica de arrastar a carta para cima (Touch + Mouse)
+    (function setupCardSwipe() {
+      const cover = document.getElementById("cover-card");
+      let startY = 0;
+      let currentY = 0;
+      let dragging = false;
+
+      function onStart(y) {
+        dragging = true;
+        startY = y;
+        cover.style.transition = "none";
+      }
+
+      function onMove(y) {
+        if (!dragging) return;
+        const deltaY = y - startY;
+        // Permite arrastar apenas para cima (até -235px)
+        currentY = Math.max(-235, Math.min(0, deltaY));
+        cover.style.transform = `translateY(${currentY}px)`;
+
+        if (currentY < -75 && !state.hasPeekedCurrent) {
+          state.hasPeekedCurrent = true;
+          const nextBtn = document.getElementById("btn-next-player");
+          nextBtn.disabled = false;
+          nextBtn.style.opacity = "1";
+        }
+      }
+
+      function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        cover.style.transition = "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)";
+        cover.style.transform = "translateY(0px)";
+        currentY = 0;
+      }
+
+      cover.addEventListener("touchstart", (e) => onStart(e.touches[0].clientY), { passive: true });
+      cover.addEventListener("touchmove", (e) => onMove(e.touches[0].clientY), { passive: true });
+      cover.addEventListener("touchend", onEnd);
+      cover.addEventListener("touchcancel", onEnd);
+
+      cover.addEventListener("mousedown", (e) => onStart(e.clientY));
+      window.addEventListener("mousemove", (e) => onMove(e.clientY));
+      window.addEventListener("mouseup", onEnd);
+    })();
+
+    document.getElementById("btn-start-game").onclick = startRound;
+
+    document.getElementById("btn-next-player").onclick = () => {
+      if (!state.hasPeekedCurrent) return;
+      if (state.currentTurn < state.round.players.length - 1) {
+        state.currentTurn++;
+        prepareTurnScreen();
+      } else {
+        setupPlayScreen();
+        showScreen("play");
+      }
+    };
+
+    function setupPlayScreen() {
+      const { players, starterIndex, theme, word, activeHintText, impostorSet } = state.round;
+      document.getElementById("starter-player-name").textContent = players[starterIndex];
+
+      const revealBox = document.getElementById("reveal-box");
+      revealBox.classList.remove("open");
+      document.getElementById("btn-toggle-reveal").textContent = "Revelar Impostor e Palavra";
+
+      document.getElementById("rev-theme").textContent = theme;
+      document.getElementById("rev-word").textContent = word;
+      document.getElementById("rev-hint").textContent = activeHintText;
+
+      const impostorNames = Array.from(impostorSet).map(i => players[i]).join(", ");
+      document.getElementById("rev-impostors").textContent = impostorNames;
+    }
+
+    // Sortear novamente quem começa
+    document.getElementById("btn-reroll-starter").onclick = () => {
+      const total = state.round.players.length;
+      if (total <= 1) return;
+      let nextIdx = Math.floor(Math.random() * total);
+      if (nextIdx === state.round.starterIndex) {
+        nextIdx = (nextIdx + 1) % total;
+      }
+      state.round.starterIndex = nextIdx;
+      document.getElementById("starter-player-name").textContent = state.round.players[nextIdx];
+    };
+
+    document.getElementById("btn-toggle-reveal").onclick = () => {
+      const box = document.getElementById("reveal-box");
+      const btn = document.getElementById("btn-toggle-reveal");
+      const isOpen = box.classList.toggle("open");
+      btn.textContent = isOpen ? "Ocultar Resposta" : "Revelar Impostor e Palavra";
+    };
+
+    document.getElementById("btn-play-again").onclick = startRound;
+    document.getElementById("btn-back-setup").onclick = () => showScreen("setup");
+    document.getElementById("btn-abort-game").onclick = () => showScreen("setup");
+
+    // Inicialização
+    loadThemes();
+    updateCounters();
+    renderThemes();
+  </script>
+</body>
+</html>
