@@ -1,1621 +1,370 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Quem é o Impostor? — Jogo de Grupo</title>
-  <style>
-    :root {
-      --bg-primary: #0f1117;
-      --bg-secondary: #181b24;
-      --bg-card: #212634;
-      --bg-card-front: #262c3d;
-      --accent: #6c5ce7;
-      --accent-hover: #7d6ff0;
-      --accent-soft: rgba(108, 92, 231, 0.16);
-      --danger: #ff4757;
-      --danger-soft: rgba(255, 71, 87, 0.16);
-      --success: #2ed573;
-      --success-soft: rgba(46, 213, 115, 0.16);
-      --warning: #ffa502;
-      --text-main: #f1f2f6;
-      --text-muted: #9aa0b4;
-      --border: rgba(255, 255, 255, 0.08);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-    }
-
-    html, body {
-      height: 100%;
-      background-color: var(--bg-primary);
-      color: var(--text-main);
-      overflow-x: hidden;
-    }
-
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 16px;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 480px;
-      min-height: calc(100vh - 32px);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      padding-bottom: 28px;
-    }
-
-    header {
-      text-align: center;
-      padding: 8px 0 4px;
-    }
-
-    header h1 {
-      font-size: 1.55rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    header p {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      margin-top: 4px;
-    }
-
-    .screen {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-      animation: fadeIn 0.22s ease;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .panel {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .panel-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .panel-subtitle {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-top: -8px;
-    }
-
-    .counter-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-card);
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-    }
-
-    .counter-info strong {
-      display: block;
-      font-size: 0.95rem;
-    }
-
-    .counter-info span {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .counter-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn-circle {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--bg-secondary);
-      color: var(--text-main);
-      font-size: 1.2rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s, transform 0.1s;
-    }
-
-    .btn-circle:active {
-      transform: scale(0.93);
-    }
-
-    .counter-val {
-      font-size: 1.15rem;
-      font-weight: 800;
-      min-width: 24px;
-      text-align: center;
-    }
-
-    /* Seletor de Modo de Dica */
-    .hint-mode-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
-    .mode-option {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-align: left;
-    }
-
-    .mode-option.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .mode-option-text strong {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--text-main);
-    }
-
-    .mode-option-text span {
-      display: block;
-      font-size: 0.77rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .mode-radio {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-left: 10px;
-    }
-
-    .mode-option.selected .mode-radio {
-      border-color: var(--accent);
-    }
-
-    .mode-option.selected .mode-radio::after {
-      content: "";
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    /* Nomes dos jogadores */
-    .names-toggle {
-      background: none;
-      border: none;
-      color: var(--accent-hover);
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      padding: 2px 0;
-    }
-
-    .names-list {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .names-list.open {
-      display: flex;
-    }
-
-    .input-field {
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      color: var(--text-main);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .input-field:focus {
-      border-color: var(--accent);
-    }
-
-    /* Temas */
-    .theme-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn-chip {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-chip:hover {
-      color: var(--text-main);
-    }
-
-    .themes-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      max-height: 290px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .theme-btn {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 11px;
-      color: var(--text-muted);
-      font-size: 0.84rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .theme-btn.selected {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--text-main);
-    }
-
-    .theme-count {
-      font-size: 0.72rem;
-      opacity: 0.75;
-    }
-
-    /* Botões principais */
-    .btn-primary {
-      width: 100%;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 15px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-secondary {
-      width: 100%;
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 13px;
-      font-size: 0.93rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-danger {
-      width: 100%;
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid rgba(255, 71, 87, 0.3);
-      border-radius: var(--radius-md);
-      padding: 13px;
-      font-size: 0.93rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Tela de Revelação (Arrastar Carta) */
-    .turn-banner {
-      text-align: center;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-    }
-
-    .turn-step {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 700;
-    }
-
-    .turn-player {
-      font-size: 1.4rem;
-      font-weight: 800;
-      margin-top: 4px;
-      color: var(--text-main);
-    }
-
-    .card-stage {
-      position: relative;
-      width: 100%;
-      height: 340px;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border);
-      user-select: none;
-      touch-action: none;
-    }
-
-    /* Camada secreta embaixo */
-    .secret-layer {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      background: radial-gradient(circle at top, #23283a, #151822);
-    }
-
-    .role-badge {
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-
-    .role-badge.citizen {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .role-badge.impostor {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    .secret-main-word {
-      font-size: 1.85rem;
-      font-weight: 900;
-      line-height: 1.2;
-      margin-bottom: 10px;
-      word-break: break-word;
-    }
-
-    .secret-sub-info {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      max-width: 290px;
-      line-height: 1.45;
-    }
-
-    .secret-sub-info strong {
-      color: var(--warning);
-    }
-
-    /* Capa arrastável por cima */
-    .cover-card {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(155deg, #2b3247 0%, #1d2231 100%);
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      cursor: grab;
-      will-change: transform;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .cover-card:active {
-      cursor: grabbing;
-    }
-
-    .swipe-icon {
-      font-size: 2.2rem;
-      margin-bottom: 12px;
-      animation: bounceUp 1.6s infinite;
-    }
-
-    @keyframes bounceUp {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-9px); }
-    }
-
-    .cover-card h3 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .cover-card p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      max-width: 240px;
-    }
-
-    /* Tela da Rodada e Sorteio Inicial */
-    .starter-box {
-      background: linear-gradient(145deg, rgba(108, 92, 231, 0.22), rgba(33, 38, 52, 0.9));
-      border: 1.5px solid var(--accent);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      text-align: center;
-    }
-
-    .starter-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent-hover);
-      font-weight: 800;
-    }
-
-    .starter-name {
-      font-size: 1.7rem;
-      font-weight: 900;
-      margin: 8px 0 4px;
-      color: #fff;
-    }
-
-    .starter-desc {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-
-    .btn-reroll {
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-reroll:active {
-      transform: scale(0.96);
-    }
-
-    .reveal-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .reveal-box.open {
-      display: flex;
-    }
-
-    .reveal-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.92rem;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .reveal-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .error-msg {
-      color: var(--danger);
-      font-size: 0.82rem;
-      text-align: center;
-      display: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Jogo de blefe em grupo para jogar presencialmente com um único celular. Projeto recreativo, sem fins comerciais.">
+<title>Quem blefa? — jogo de grupo</title>
+<style>
+:root{--bg:#0e1b1f;--panel:#15272c;--card:#1c3238;--line:rgba(255,255,255,.1);--accent:#ffb454;--accent-ink:#2a1a00;--bad:#ff7a7a;--good:#6fe0b0;--text:#eef4f4;--muted:#9bb2b6;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+html,body{background:var(--bg);color:var(--text)}
+body{display:flex;justify-content:center;padding:16px}
+.app{width:100%;max-width:480px;display:flex;flex-direction:column;gap:14px;padding-bottom:24px}
+h1{font-size:1.6rem;text-align:center;letter-spacing:-.01em}
+.sub{color:var(--muted);text-align:center;font-size:.9rem;margin-top:4px}
+.screen{display:none;flex-direction:column;gap:14px}.screen.on{display:flex}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.t{font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.note{font-size:.82rem;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:10px 12px}
+.row small{display:block;color:var(--muted);font-size:.78rem}
+.ctl{display:flex;align-items:center;gap:12px}.ctl b{min-width:24px;text-align:center;font-size:1.1rem}
+button{cursor:pointer;color:var(--text);font-size:.95rem}
+button:focus-visible,input:focus-visible,.cover:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.round{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:1.2rem}
+.btn{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.main{background:var(--accent);color:var(--accent-ink);border:0;font-weight:800;font-size:1rem}
+.btn.bad{background:rgba(255,122,122,.14);color:var(--bad);border-color:rgba(255,122,122,.35)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.link{background:none;border:0;color:var(--accent);text-align:left;font-weight:600;padding:2px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 12px;border-radius:12px;background:var(--card);border:1.5px solid transparent}
+.opt[aria-pressed=true]{border-color:var(--accent);background:rgba(255,180,84,.12)}
+.opt b{display:block;font-size:.9rem}.opt span{font-size:.78rem;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:280px;overflow:auto}
+.th{padding:10px;border-radius:12px;background:var(--card);border:1.5px solid transparent;text-align:left;display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:.84rem}
+.th[aria-pressed=true]{border-color:var(--accent);color:var(--text)}
+.names{display:none;flex-direction:column;gap:8px}.names.on{display:flex}
+input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:.92rem}
+.err{color:var(--bad);font-size:.85rem;text-align:center;min-height:1em}
+.banner{text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.banner small{color:var(--muted)}.banner strong{display:block;font-size:1.4rem;margin-top:2px}
+.stage{position:relative;height:330px;border-radius:var(--r);overflow:hidden;background:var(--panel);border:1px solid var(--line);user-select:none;touch-action:none}
+.secret{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.badge{padding:5px 14px;border-radius:999px;font-size:.8rem;font-weight:800}
+.badge.ok{background:rgba(111,224,176,.16);color:var(--good)}.badge.no{background:rgba(255,122,122,.16);color:var(--bad)}
+.word{font-size:1.9rem;font-weight:900;line-height:1.15;word-break:break-word}
+.hint{color:var(--muted);line-height:1.45}.hint strong{color:var(--accent)}
+.cover{position:absolute;inset:0;background:linear-gradient(160deg,#2c4a52,#173036);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;cursor:grab;will-change:transform;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.cover h2{font-size:1.15rem}.cover p{font-size:.85rem;color:var(--muted);max-width:250px}
+.hand{font-size:2.2rem;animation:up 1.6s infinite}@keyframes up{50%{transform:translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){.hand{animation:none}}
+.start{text-align:center;border:1.5px solid var(--accent);border-radius:var(--r);padding:20px;background:rgba(255,180,84,.08)}
+.start strong{display:block;font-size:1.8rem;margin:6px 0 10px}
+.reveal{display:none;flex-direction:column;gap:10px;background:var(--card);border-radius:12px;padding:14px}.reveal.on{display:flex}
+.reveal div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}.reveal div:last-child{border:0;padding:0}
+.reveal span{color:var(--muted)}.reveal b{text-align:right}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.modal.on{display:flex}
+.modal .panel{width:100%;max-width:420px}
+footer{font-size:.74rem;color:var(--muted);text-align:center;line-height:1.5}
+</style>
 </head>
 <body>
-  <div class="app-container">
-    <header>
-      <h1>🕵️ Quem é o Impostor?</h1>
-      <p>Passe o celular, descubra a palavra e encontre quem está blefando</p>
-    </header>
+<main class="app">
+<header><h1>🕵️ Quem blefa?</h1><p class="sub">Passe o celular, descubra a palavra e ache quem está blefando</p></header>
 
-    <!-- TELA 1: CONFIGURAÇÃO -->
-    <section id="screen-setup" class="screen active">
-      <div class="panel">
-        <div class="panel-title">Jogadores e Impostores</div>
-
-        <div class="counter-row">
-          <div class="counter-info">
-            <strong>Jogadores</strong>
-            <span>Mínimo 3 • Máximo 20</span>
-          </div>
-          <div class="counter-controls">
-            <button class="btn-circle" id="btn-players-minus" aria-label="Diminuir jogadores">−</button>
-            <span class="counter-val" id="val-players">4</span>
-            <button class="btn-circle" id="btn-players-plus" aria-label="Aumentar jogadores">+</button>
-          </div>
-        </div>
-
-        <div class="counter-row">
-          <div class="counter-info">
-            <strong>Impostores</strong>
-            <span>Quantos não sabem a palavra</span>
-          </div>
-          <div class="counter-controls">
-            <button class="btn-circle" id="btn-impostors-minus" aria-label="Diminuir impostores">−</button>
-            <span class="counter-val" id="val-impostors">1</span>
-            <button class="btn-circle" id="btn-impostors-plus" aria-label="Aumentar impostores">+</button>
-          </div>
-        </div>
-
-        <button class="names-toggle" id="toggle-names">+ Personalizar nomes dos jogadores</button>
-        <div class="names-list" id="names-list"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-title">Modo de Dica do Impostor</div>
-        <p class="panel-subtitle">Escolha o que o impostor vê na carta dele</p>
-
-        <div class="hint-mode-grid" id="hint-mode-grid">
-          <button type="button" class="mode-option selected" data-mode="specific">
-            <div class="mode-option-text">
-              <strong>Palavra-chave específica (Padrão)</strong>
-              <span>Ex: Se a palavra for Sasuke, a dica é "Sharingan"</span>
-            </div>
-            <div class="mode-radio"></div>
-          </button>
-
-          <button type="button" class="mode-option" data-mode="theme">
-            <div class="mode-option-text">
-              <strong>Apenas o Tema</strong>
-              <span>Ex: Mostra apenas "Tema: Personagens"</span>
-            </div>
-            <div class="mode-radio"></div>
-          </button>
-
-          <button type="button" class="mode-option" data-mode="none">
-            <div class="mode-option-text">
-              <strong>Sem dica (Modo Difícil)</strong>
-              <span>O impostor não recebe nenhuma pista</span>
-            </div>
-            <div class="mode-radio"></div>
-          </button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-title">
-          <span>Temas da Partida</span>
-          <span id="selected-themes-count" style="font-size:0.8rem; color:var(--accent-hover);">0 selecionados</span>
-        </div>
-
-        <div class="theme-actions">
-          <button type="button" class="btn-chip" id="btn-select-all">Selecionar todos</button>
-          <button type="button" class="btn-chip" id="btn-clear-all">Limpar</button>
-          <button type="button" class="btn-chip" id="btn-open-custom">+ Criar palavra/tema</button>
-        </div>
-
-        <div class="themes-grid" id="themes-grid"></div>
-      </div>
-
-      <p class="error-msg" id="setup-error"></p>
-      <button class="btn-primary" id="btn-start-game">Iniciar Partida</button>
-    </section>
-
-    <!-- TELA 2: DISTRIBUIÇÃO DE CARTAS -->
-    <section id="screen-pass" class="screen">
-      <div class="turn-banner">
-        <div class="turn-step" id="pass-progress">Jogador 1 de 4</div>
-        <div class="turn-player" id="pass-player-name">Jogador 1</div>
-      </div>
-
-      <div class="card-stage" id="card-stage">
-        <div class="secret-layer" id="secret-layer">
-          <span class="role-badge citizen" id="secret-badge">Palavra Secreta</span>
-          <div class="secret-main-word" id="secret-word">---</div>
-          <div class="secret-sub-info" id="secret-hint">---</div>
-        </div>
-
-        <div class="cover-card" id="cover-card">
-          <div class="swipe-icon">☝️</div>
-          <h3>Segure e arraste para cima</h3>
-          <p>Veja sua carta em segredo e solte para esconder novamente</p>
-        </div>
-      </div>
-
-      <button class="btn-primary" id="btn-next-player" disabled style="opacity: 0.45;">
-        Próximo Jogador
-      </button>
-      <button class="btn-secondary" id="btn-abort-game">Voltar ao Menu</button>
-    </section>
-
-    <!-- TELA 3: RODADA EM ANDAMENTO + SORTEIO DE QUEM COMEÇA -->
-    <section id="screen-play" class="screen">
-      <div class="starter-box">
-        <div class="starter-label">🎲 Quem começa falando</div>
-        <div class="starter-name" id="starter-player-name">Jogador 1</div>
-        <div class="starter-desc">Dê uma dica curta sobre a palavra sem entregar demais!</div>
-        <button type="button" class="btn-reroll" id="btn-reroll-starter">🔄 Sortear novamente</button>
-      </div>
-
-      <div class="panel">
-        <div class="panel-title">Regras rápidas da rodada</div>
-        <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.5;">
-          1. A partir de quem foi sorteado, cada jogador diz uma palavra ou frase curta relacionada ao segredo.<br>
-          2. O impostor deve blefar usando a dica recebida para se misturar.<br>
-          3. Ao fim da rodada de falas, votem em quem vocês acham que é o impostor.
-        </p>
-      </div>
-
-      <button class="btn-danger" id="btn-toggle-reveal">Revelar Impostor e Palavra</button>
-
-      <div class="reveal-box" id="reveal-box">
-        <div class="reveal-item">
-          <span style="color:var(--text-muted);">Tema sorteado:</span>
-          <strong id="rev-theme">-</strong>
-        </div>
-        <div class="reveal-item">
-          <span style="color:var(--text-muted);">Palavra secreta:</span>
-          <strong id="rev-word" style="color:var(--success);">-</strong>
-        </div>
-        <div class="reveal-item">
-          <span style="color:var(--text-muted);">Dica do impostor:</span>
-          <strong id="rev-hint" style="color:var(--warning);">-</strong>
-        </div>
-        <div class="reveal-item">
-          <span style="color:var(--text-muted);">Impostor(es):</span>
-          <strong id="rev-impostors" style="color:var(--danger);">-</strong>
-        </div>
-      </div>
-
-      <button class="btn-primary" id="btn-play-again">Nova Rodada (Mesmos Jogadores)</button>
-      <button class="btn-secondary" id="btn-back-setup">Alterar Configurações</button>
-    </section>
+<section id="s-setup" class="screen on">
+  <div class="panel">
+    <div class="t">Jogadores</div>
+    <div class="row"><div>Jogadores<small>De 3 a 20</small></div><div class="ctl"><button class="round" id="p-" aria-label="Menos jogadores">−</button><b id="pv" aria-live="polite">4</b><button class="round" id="p+" aria-label="Mais jogadores">+</button></div></div>
+    <div class="row"><div>Impostores<small>Não sabem a palavra</small></div><div class="ctl"><button class="round" id="i-" aria-label="Menos impostores">−</button><b id="iv" aria-live="polite">1</b><button class="round" id="i+" aria-label="Mais impostores">+</button></div></div>
+    <button class="link" id="tn" aria-expanded="false">+ Personalizar nomes</button>
+    <div class="names" id="names"></div>
   </div>
+  <div class="panel">
+    <div class="t">O que o impostor vê</div>
+    <div id="modes" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+  <div class="panel">
+    <div class="t"><span>Temas</span><span class="note" id="tc"></span></div>
+    <div class="chips">
+      <button class="chip" id="all">Todos</button><button class="chip" id="none">Limpar</button>
+      <button class="chip" id="add">+ Minha palavra</button><button class="chip" id="wipe">Apagar minhas palavras</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn main" id="go">Iniciar partida</button>
+</section>
 
-  <!-- MODAL ADICIONAR PALAVRA PERSONALIZADA -->
-  <div class="modal-backdrop" id="custom-modal">
-    <div class="modal-card">
-      <div class="panel-title">Adicionar Palavra Personalizada</div>
-      <p class="panel-subtitle">Fica salva no navegador para as próximas partidas</p>
-
-      <input type="text" class="input-field" id="custom-theme-input" placeholder="Tema (ex: Amigos da Faculdade)" />
-      <input type="text" class="input-field" id="custom-word-input" placeholder="Palavra secreta (ex: Cantina)" />
-      <input type="text" class="input-field" id="custom-hint-input" placeholder="Dica específica do impostor (ex: Intervalo)" />
-
-      <div style="display:flex; gap:8px; margin-top:4px;">
-        <button type="button" class="btn-secondary" id="btn-close-custom">Cancelar</button>
-        <button type="button" class="btn-primary" id="btn-save-custom">Salvar</button>
-      </div>
+<section id="s-pass" class="screen">
+  <div class="banner"><small id="prog"></small><strong id="who"></strong></div>
+  <div class="stage">
+    <div class="secret"><span class="badge" id="badge"></span><div class="word" id="word"></div><div class="hint" id="hint"></div></div>
+    <div class="cover" id="cover" tabindex="0" role="button" aria-label="Segure e arraste para cima, ou segure Enter, para ver sua carta">
+      <div class="hand" aria-hidden="true">☝️</div><h2>Segure e arraste para cima</h2><p>Solte para esconder a carta de novo antes de passar o celular.</p>
     </div>
   </div>
+  <button class="btn main" id="next" disabled>Próximo jogador</button>
+  <button class="btn" id="abort">Voltar ao menu</button>
+</section>
 
-  <script>
-    const DEFAULT_THEMES = {
-      "Personagens": [
-        { w: "Luffy", h: "Chapéu de Palha" },
-        { w: "Sasuke", h: "Sharingan" },
-        { w: "Cavaleiro das Trevas", h: "Gotham" },
-        { w: "Naruto", h: "Raposa" },
-        { w: "Goku", h: "Esferas" },
-        { w: "Homem-Aranha", h: "Teia" },
-        { w: "Darth Vader", h: "Respiração" },
-        { w: "Harry Potter", h: "Cicatriz" },
-        { w: "Coringa", h: "Carta" },
-        { w: "Sherlock Holmes", h: "Lupa" },
-        { w: "Kratos", h: "Lâminas" },
-        { w: "Mario", h: "Cogumelo" },
-        { w: "Pikachu", h: "Raio" },
-        { w: "Homem de Ferro", h: "Armadura" },
-        { w: "Walter White", h: "Química" },
-        { w: "Zoro", h: "Três Espadas" },
-        { w: "Geralt de Rívia", h: "Bruxo" },
-        { w: "Deadpool", h: "Regeneração" },
-        { w: "Vegeta", h: "Orgulho" },
-        { w: "Itachi", h: "Corvos" },
-        { w: "Sonic", h: "Anéis" },
-        { w: "Link", h: "Ocarina" },
-        { w: "Master Chief", h: "Capacete" },
-        { w: "Joel Miller", h: "Violão" },
-        { w: "Leon Kennedy", h: "Raccoon City" },
-        { w: "Wolverine", h: "Garras" },
-        { w: "Capitão América", h: "Escudo" },
-        { w: "Thanos", h: "Manopla" },
-        { w: "Jack Sparrow", h: "Bússola" },
-        { w: "Gandalf", h: "Cajado" },
-        { w: "Homer Simpson", h: "Rosquinha" },
-        { w: "Bob Esponja", h: "Abacaxi" }
-      ],
-      "Games": [
-        { w: "Minecraft", h: "Blocos" },
-        { w: "Valorant", h: "Agentes" },
-        { w: "Grand Theft Auto", h: "Estrelas" },
-        { w: "League of Legends", h: "Torres" },
-        { w: "Counter-Strike", h: "Desarmar" },
-        { w: "Fortnite", h: "Construção" },
-        { w: "The Legend of Zelda", h: "Triforce" },
-        { w: "Red Dead Redemption", h: "Velho Oeste" },
-        { w: "FIFA / EA FC", h: "Escanteio" },
-        { w: "Among Us", h: "Tubulação" },
-        { w: "God of War", h: "Mitologia" },
-        { w: "The Last of Us", h: "Fungos" },
-        { w: "Free Fire", h: "Paraquedas" },
-        { w: "Roblox", h: "Avatares" },
-        { w: "Elden Ring", h: "Anel" },
-        { w: "Resident Evil", h: "Vírus" },
-        { w: "Pokémon", h: "Ginásio" },
-        { w: "Rocket League", h: "Turbo" },
-        { w: "Call of Duty", h: "Pelotão" },
-        { w: "Overwatch", h: "Carga" },
-        { w: "Genshin Impact", h: "Elementos" },
-        { w: "Hollow Knight", h: "Insetos" },
-        { w: "Cuphead", h: "Xícara" },
-        { w: "Cyberpunk 2077", h: "Implantes" },
-        { w: "The Witcher 3", h: "Medalhão" },
-        { w: "Terraria", h: "Escavação" },
-        { w: "Stardew Valley", h: "Fazenda" },
-        { w: "Clash Royale", h: "Elixir" },
-        { w: "Brawl Stars", h: "Gemas" },
-        { w: "Fall Guys", h: "Coroa" },
-        { w: "Dark Souls", h: "Fogueira" },
-        { w: "Street Fighter", h: "Fliperama" }
-      ],
-      "Filmes": [
-        { w: "Interestelar", h: "Buraco Negro" },
-        { w: "Titanic", h: "Iceberg" },
-        { w: "Matrix", h: "Pílula" },
-        { w: "O Poderoso Chefão", h: "Máfia" },
-        { w: "Jurassic Park", h: "Fóssil" },
-        { w: "Avatar", h: "Pandora" },
-        { w: "Clube da Luta", h: "Sabonete" },
-        { w: "O Senhor dos Anéis", h: "Vulcão" },
-        { w: "Toy Story", h: "Brinquedos" },
-        { w: "Vingadores", h: "Joias" },
-        { w: "De Volta para o Futuro", h: "Relógio" },
-        { w: "Tubarão", h: "Praia" },
-        { w: "A Origem", h: "Pião" },
-        { w: "Gladiador", h: "Arena" },
-        { w: "Star Wars", h: "Galáxia" },
-        { w: "Homem-Aranha no Aranhaverso", h: "Multiverso" },
-        { w: "Shrek", h: "Pântano" },
-        { w: "O Rei Leão", h: "Savana" },
-        { w: "Procurando Nemo", h: "Aquário" },
-        { w: "Ratatouille", h: "Cozinha" },
-        { w: "Up: Altas Aventuras", h: "Balões" },
-        { w: "O Lobo de Wall Street", h: "Bolsa" },
-        { w: "Corra!", h: "Hipnose" },
-        { w: "Parasita", h: "Porão" },
-        { w: "Mad Max", h: "Combustível" },
-        { w: "Pulp Fiction", h: "Maleta" },
-        { w: "Forrest Gump", h: "Banco" },
-        { w: "O Iluminado", h: "Hotel" },
-        { w: "Velozes e Furiosos", h: "Marcha" },
-        { w: "John Wick", h: "Cachorro" },
-        { w: "Duna", h: "Especiaria" },
-        { w: "Oppenheimer", h: "Reação" }
-      ],
-      "Séries": [
-        { w: "Breaking Bad", h: "Deserto" },
-        { w: "Stranger Things", h: "Bicicleta" },
-        { w: "Game of Thrones", h: "Inverno" },
-        { w: "La Casa de Papel", h: "Máscara" },
-        { w: "The Office", h: "Papelaria" },
-        { w: "Friends", h: "Sofá" },
-        { w: "Round 6", h: "Boneca" },
-        { w: "The Walking Dead", h: "Horda" },
-        { w: "Black Mirror", h: "Tela" },
-        { w: "Peaky Blinders", h: "Boina" },
-        { w: "Dark", h: "Caverna" },
-        { w: "The Boys", h: "Capa" },
-        { w: "Vikings", h: "Navio" },
-        { w: "Prison Break", h: "Tatuagem" },
-        { w: "Lost", h: "Ilha" },
-        { w: "Supernatural", h: "Impala" },
-        { w: "Brooklyn Nine-Nine", h: "Distintivo" },
-        { w: "How I Met Your Mother", h: "Guarda-chuva" },
-        { w: "The Big Bang Theory", h: "Quadro Branco" },
-        { w: "Sherlock", h: "Casaco" },
-        { w: "Lucifer", h: "Boate" },
-        { w: "The Witcher", h: "Moeda" },
-        { w: "The Mandalorian", h: "Berço" },
-        { w: "Better Call Saul", h: "Escritório" },
-        { w: "Chernobyl", h: "Radiação" },
-        { w: "Wandinha", h: "Tranças" },
-        { w: "Cobra Kai", h: "Dojô" },
-        { w: "Rick and Morty", h: "Portal" },
-        { w: "Arcane", h: "Cristal" },
-        { w: "Dexter", h: "Lâmina" }
-      ],
-      "Animes": [
-        { w: "One Piece", h: "Tesouro" },
-        { w: "Naruto Shippuden", h: "Vila" },
-        { w: "Attack on Titan", h: "Muralha" },
-        { w: "Death Note", h: "Caderno" },
-        { w: "Dragon Ball Z", h: "Gravidade" },
-        { w: "Demon Slayer", h: "Respiração" },
-        { w: "Jujutsu Kaisen", h: "Maldição" },
-        { w: "Fullmetal Alchemist", h: "Troca" },
-        { w: "Hunter x Hunter", h: "Exame" },
-        { w: "Pokémon", h: "Esfera" },
-        { w: "Chainsaw Man", h: "Motosserra" },
-        { w: "Tokyo Ghoul", h: "Café" },
-        { w: "Bleach", h: "Alma" },
-        { w: "My Hero Academia", h: "Individualidade" },
-        { w: "One Punch Man", h: "Careca" },
-        { w: "Spy x Family", h: "Missão" },
-        { w: "Vinland Saga", h: "Machado" },
-        { w: "Haikyuu!!", h: "Rede" },
-        { w: "Blue Lock", h: "Atacante" },
-        { w: "Black Clover", h: "Grimório" },
-        { w: "Fairy Tail", h: "Guilda" },
-        { w: "Sword Art Online", h: "Capacete" },
-        { w: "Mob Psycho 100", h: "Porcentagem" },
-        { w: "Dr. Stone", h: "Pedra" },
-        { w: "Solo Leveling", h: "Portal" },
-        { w: "Cavaleiros do Zodíaco", h: "Constelação" },
-        { w: "Yu-Gi-Oh!", h: "Baralho" },
-        { w: "JoJo's Bizarre Adventure", h: "Pose" },
-        { w: "Cowboy Bebop", h: "Recompensa" },
-        { w: "Neon Genesis Evangelion", h: "Robô" }
-      ],
-      "Lugares": [
-        { w: "Aeroporto", h: "Portão" },
-        { w: "Hospital", h: "Plantão" },
-        { w: "Biblioteca", h: "Silêncio" },
-        { w: "Academia", h: "Anilha" },
-        { w: "Cinema", h: "Poltrona" },
-        { w: "Praia", h: "Maré" },
-        { w: "Supermercado", h: "Carrinho" },
-        { w: "Cemitério", h: "Lápide" },
-        { w: "Parque de Diversões", h: "Trilho" },
-        { w: "Delegacia", h: "Boletim" },
-        { w: "Estádio de Futebol", h: "Arquibancada" },
-        { w: "Padaria", h: "Fornada" },
-        { w: "Shopping Center", h: "Escada Rolante" },
-        { w: "Farmácia", h: "Receita" },
-        { w: "Banco", h: "Cofre" },
-        { w: "Restaurante", h: "Cardápio" },
-        { w: "Hotel", h: "Recepção" },
-        { w: "Museu", h: "Moldura" },
-        { w: "Zoológico", h: "Recinto" },
-        { w: "Posto de Gasolina", h: "Bomba" },
-        { w: "Oficina Mecânica", h: "Elevador" },
-        { w: "Salão de Beleza", h: "Secador" },
-        { w: "Barbearia", h: "Navalha" },
-        { w: "Igreja", h: "Altar" },
-        { w: "Universidade", h: "Auditório" },
-        { w: "Estação de Metrô", h: "Catraca" },
-        { w: "Fazenda", h: "Celeiro" },
-        { w: "Cartório", h: "Carimbo" },
-        { w: "Aquário", h: "Vidro" },
-        { w: "Teatro", h: "Cortina" }
-      ],
-      "Comidas": [
-        { w: "Churrasco", h: "Brasa" },
-        { w: "Pizza", h: "Fatia" },
-        { w: "Sushi", h: "Alga" },
-        { w: "Feijoada", h: "Panela" },
-        { w: "Hambúrguer", h: "Chapa" },
-        { w: "Lasanha", h: "Camadas" },
-        { w: "Pastel", h: "Feira" },
-        { w: "Brigadeiro", h: "Granulado" },
-        { w: "Açaí", h: "Tigela" },
-        { w: "Coxinha", h: "Massa" },
-        { w: "Pão de Queijo", h: "Forno" },
-        { w: "Strogonoff", h: "Creme" },
-        { w: "Tacos", h: "Tortilha" },
-        { w: "Macarrão", h: "Garfo" },
-        { w: "Sorvete", h: "Casquinha" },
-        { w: "Pipoca", h: "Balde" },
-        { w: "Cachorro-Quente", h: "Purê" },
-        { w: "Tapioca", h: "Frigideira" },
-        { w: "Pudim", h: "Calda" },
-        { w: "Bolo de Cenoura", h: "Cobertura" },
-        { w: "Panqueca", h: "Rolo" },
-        { w: "Omelete", h: "Clara" },
-        { w: "Esfiha", h: "Triângulo" },
-        { w: "Kibe", h: "Trigo" },
-        { w: "Paella", h: "Frutos do Mar" },
-        { w: "Croissant", h: "Folhado" },
-        { w: "Waffle", h: "Quadriculado" },
-        { w: "Donut", h: "Furo" },
-        { w: "Churros", h: "Doce de Leite" },
-        { w: "Pamonha", h: "Palha" }
-      ],
-      "Bebidas": [
-        { w: "Café", h: "Grão" },
-        { w: "Caipirinha", h: "Pilão" },
-        { w: "Cerveja", h: "Colarinho" },
-        { w: "Suco de Laranja", h: "Espremedor" },
-        { w: "Refrigerante", h: "Gás" },
-        { w: "Chá Gelado", h: "Infusão" },
-        { w: "Água de Coco", h: "Canudo" },
-        { w: "Vinho Tinto", h: "Rolha" },
-        { w: "Milkshake", h: "Liquidificador" },
-        { w: "Chimarrão", h: "Cuia" },
-        { w: "Tereré", h: "Gelo" },
-        { w: "Cappuccino", h: "Espuma" },
-        { w: "Chocolate Quente", h: "Inverno" },
-        { w: "Vitamina de Banana", h: "Aveia" },
-        { w: "Energético", h: "Lata" },
-        { w: "Água com Gás", h: "Limão" },
-        { w: "Limonada", h: "Jarra" },
-        { w: "Caldo de Cana", h: "Moenda" },
-        { w: "Champanhe", h: "Brinde" },
-        { w: "Whisky", h: "Barril" },
-        { w: "Tequila", h: "Sal" },
-        { w: "Mojito", h: "Hortelã" },
-        { w: "Smoothie", h: "Polpa" },
-        { w: "Chá de Camomila", h: "Sachê" },
-        { w: "Iogurte", h: "Fermentação" },
-        { w: "Achocolatado", h: "Caixinha" },
-        { w: "Suco de Uva", h: "Garrafa" },
-        { w: "Gin Tônica", h: "Taça" },
-        { w: "Matcha", h: "Pó Verde" },
-        { w: "Kombucha", h: "Probiótico" }
-      ],
-      "Animais": [
-        { w: "Camaleão", h: "Camuflagem" },
-        { w: "Tubarão", h: "Barbatana" },
-        { w: "Coruja", h: "Noturno" },
-        { w: "Elefante", h: "Memória" },
-        { w: "Pinguim", h: "Gelo" },
-        { w: "Cachorro", h: "Coleira" },
-        { w: "Gato", h: "Bigode" },
-        { w: "Águia", h: "Ninho" },
-        { w: "Polvo", h: "Tentáculos" },
-        { w: "Canguru", h: "Salto" },
-        { w: "Jacaré", h: "Pântano" },
-        { w: "Abelha", h: "Colmeia" },
-        { w: "Leão", h: "Juba" },
-        { w: "Girafa", h: "Pescoço" },
-        { w: "Zebra", h: "Listras" },
-        { w: "Golfinho", h: "Onda" },
-        { w: "Baleia", h: "Oceano" },
-        { w: "Tartaruga", h: "Casco" },
-        { w: "Cobra", h: "Veneno" },
-        { w: "Aranha", h: "Canto" },
-        { w: "Morcego", h: "Caverna" },
-        { w: "Lobo", h: "Alcateia" },
-        { w: "Urso", h: "Hibernação" },
-        { w: "Cavalo", h: "Ferradura" },
-        { w: "Vaca", h: "Pasto" },
-        { w: "Porco", h: "Lama" },
-        { w: "Papagaio", h: "Repetir" },
-        { w: "Flamingo", h: "Lagoa" },
-        { w: "Preguiça", h: "Galho" },
-        { w: "Formiga", h: "Folha" }
-      ],
-      "Profissões": [
-        { w: "Bombeiro", h: "Mangueira" },
-        { w: "Cirurgião", h: "Bisturi" },
-        { w: "Astronauta", h: "Órbita" },
-        { w: "Advogado", h: "Tribunal" },
-        { w: "Arquiteto", h: "Planta" },
-        { w: "Analista de Dados", h: "Planilha" },
-        { w: "Piloto de Avião", h: "Cabine" },
-        { w: "Cozinheiro", h: "Avental" },
-        { w: "Detetive", h: "Pista" },
-        { w: "Eletricista", h: "Fiação" },
-        { w: "Professor", h: "Quadro" },
-        { w: "Fotógrafo", h: "Lente" },
-        { w: "Dentista", h: "Cadeira" },
-        { w: "Veterinário", h: "Clínica" },
-        { w: "Jornalista", h: "Reportagem" },
-        { w: "Programador", h: "Código" },
-        { w: "Engenheiro Civil", h: "Obra" },
-        { w: "Psicólogo", h: "Escuta" },
-        { w: "Farmacêutico", h: "Balcão" },
-        { w: "Motorista", h: "Volante" },
-        { w: "Padeiro", h: "Madrugada" },
-        { w: "Mecânico", h: "Chave" },
-        { w: "Jardineiro", h: "Poda" },
-        { w: "Bibliotecário", h: "Estante" },
-        { w: "Juiz", h: "Martelo" },
-        { w: "Ator", h: "Roteiro" },
-        { w: "Músico", h: "Partitura" },
-        { w: "Designer", h: "Paleta" },
-        { w: "Contador", h: "Imposto" },
-        { w: "Garçom", h: "Bandeja" }
-      ],
-      "Esportes": [
-        { w: "Futebol", h: "Impedimento" },
-        { w: "Basquete", h: "Garrafão" },
-        { w: "Vôlei", h: "Manchete" },
-        { w: "Tênis", h: "Raquete" },
-        { w: "Natação", h: "Raia" },
-        { w: "Boxe", h: "Ringue" },
-        { w: "Fórmula 1", h: "Pit Stop" },
-        { w: "Surfe", h: "Prancha" },
-        { w: "Skate", h: "Rampa" },
-        { w: "Xadrez", h: "Xeque" },
-        { w: "Judô", h: "Tatame" },
-        { w: "Ciclismo", h: "Pelotão" },
-        { w: "Atletismo", h: "Pista" },
-        { w: "Ginástica Artística", h: "Argolas" },
-        { w: "Golfe", h: "Taco" },
-        { w: "Beisebol", h: "Bastão" },
-        { w: "Futebol Americano", h: "Capacete" },
-        { w: "Handebol", h: "Área" },
-        { w: "Tênis de Mesa", h: "Bolinha" },
-        { w: "Escalada", h: "Corda" },
-        { w: "Esgrima", h: "Máscara" },
-        { w: "Remo", h: "Barco" },
-        { w: "Hipismo", h: "Obstáculo" },
-        { w: "Tiro com Arco", h: "Alvo" },
-        { w: "Badminton", h: "Peteca" },
-        { w: "Futsal", h: "Quadra" },
-        { w: "Vôlei de Praia", h: "Areia" },
-        { w: "Maratona", h: "Quilômetro" },
-        { w: "Snowboard", h: "Neve" },
-        { w: "Boliche", h: "Pinos" }
-      ],
-      "Objetos": [
-        { w: "Guarda-chuva", h: "Vento" },
-        { w: "Espelho", h: "Reflexo" },
-        { w: "Relógio de Pulso", h: "Ponteiro" },
-        { w: "Chave de Fenda", h: "Parafuso" },
-        { w: "Fone de Ouvido", h: "Volume" },
-        { w: "Mochila", h: "Alça" },
-        { w: "Lanterna", h: "Pilha" },
-        { w: "Tesoura", h: "Lâmina" },
-        { w: "Travesseiro", h: "Fronha" },
-        { w: "Bússola", h: "Norte" },
-        { w: "Cadeado", h: "Segredo" },
-        { w: "Óculos de Sol", h: "Armação" },
-        { w: "Carteira", h: "Documento" },
-        { w: "Garrafa Térmica", h: "Temperatura" },
-        { w: "Carregador", h: "Tomada" },
-        { w: "Controle Remoto", h: "Botão" },
-        { w: "Vassoura", h: "Cabo" },
-        { w: "Panela de Pressão", h: "Válvula" },
-        { w: "Liquidificador", h: "Copo" },
-        { w: "Grampeador", h: "Papel" },
-        { w: "Calculadora", h: "Número" },
-        { w: "Termômetro", h: "Graus" },
-        { w: "Binóculo", h: "Distância" },
-        { w: "Ampulheta", h: "Areia" },
-        { w: "Câmera Fotográfica", h: "Flash" },
-        { w: "Violão", h: "Cordas" },
-        { w: "Martelo", h: "Prego" },
-        { w: "Escada", h: "Degrau" },
-        { w: "Ventilador", h: "Hélice" },
-        { w: "Teclado", h: "Atalho" }
-      ],
-      "Países": [
-        { w: "Brasil", h: "Samba" },
-        { w: "Japão", h: "Trem-bala" },
-        { w: "Egito", h: "Deserto" },
-        { w: "Itália", h: "Bota" },
-        { w: "França", h: "Torre" },
-        { w: "Estados Unidos", h: "Águia" },
-        { w: "Austrália", h: "Ilha" },
-        { w: "Canadá", h: "Xarope" },
-        { w: "México", h: "Pimenta" },
-        { w: "Argentina", h: "Tango" },
-        { w: "Alemanha", h: "Castelo" },
-        { w: "Espanha", h: "Tourada" },
-        { w: "Portugal", h: "Azulejo" },
-        { w: "Reino Unido", h: "Coroa" },
-        { w: "China", h: "Muralha" },
-        { w: "Coreia do Sul", h: "Tecnologia" },
-        { w: "Índia", h: "Tempero" },
-        { w: "Rússia", h: "Inverno" },
-        { w: "Grécia", h: "Templo" },
-        { w: "Suíça", h: "Alpes" },
-        { w: "Holanda", h: "Tulipa" },
-        { w: "Noruega", h: "Fiorde" },
-        { w: "Chile", h: "Cordilheira" },
-        { w: "Peru", h: "Montanha" },
-        { w: "Colômbia", h: "Café" },
-        { w: "África do Sul", h: "Safári" },
-        { w: "Turquia", h: "Balão" },
-        { w: "Tailândia", h: "Templo" },
-        { w: "Nova Zelândia", h: "Ovelha" },
-        { w: "Irlanda", h: "Trevo" }
-      ],
-      "Cidades": [
-        { w: "São Paulo", h: "Avenida" },
-        { w: "Rio de Janeiro", h: "Calçadão" },
-        { w: "Tóquio", h: "Neon" },
-        { w: "Nova York", h: "Arranha-céu" },
-        { w: "Paris", h: "Museu" },
-        { w: "Londres", h: "Neblina" },
-        { w: "Las Vegas", h: "Cassino" },
-        { w: "Roma", h: "Ruínas" },
-        { w: "Curitiba", h: "Parque" },
-        { w: "Dubai", h: "Ouro" },
-        { w: "Salvador", h: "Pelourinho" },
-        { w: "Belo Horizonte", h: "Mercado" },
-        { w: "Florianópolis", h: "Ponte" },
-        { w: "Gramado", h: "Chocolate" },
-        { w: "Brasília", h: "Congresso" },
-        { w: "Los Angeles", h: "Cinema" },
-        { w: "Miami", h: "Palmeira" },
-        { w: "Barcelona", h: "Catedral" },
-        { w: "Madri", h: "Praça" },
-        { w: "Lisboa", h: "Bonde" },
-        { w: "Amsterdã", h: "Canal" },
-        { w: "Veneza", h: "Gôndola" },
-        { w: "Berlim", h: "Muro" },
-        { w: "Seul", h: "Palácio" },
-        { w: "Pequim", h: "Cidade Proibida" },
-        { w: "Cairo", h: "Pirâmide" },
-        { w: "Buenos Aires", h: "Obelisco" },
-        { w: "Santiago", h: "Neve" },
-        { w: "Toronto", h: "Torre" },
-        { w: "Sydney", h: "Ópera" }
-      ]
-    };
+<section id="s-play" class="screen">
+  <div class="start"><small class="note">Quem começa</small><strong id="starter"></strong><button class="chip" id="reroll">Sortear de novo</button></div>
+  <div class="panel">
+    <div class="t">Como seguir</div>
+    <p class="note" style="line-height:1.6">Cada jogador, a partir de quem começa, diz uma palavra ou frase curta ligada ao segredo. O impostor tenta se misturar. No fim, votem em quem vocês acham que blefa.</p>
+  </div>
+  <button class="btn bad" id="rv">Revelar resposta</button>
+  <div class="reveal" id="rbox" aria-live="polite">
+    <div><span>Tema</span><b id="r-t"></b></div><div><span>Palavra</span><b id="r-w"></b></div>
+    <div><span>Dica do impostor</span><b id="r-h"></b></div><div><span>Impostor(es)</span><b id="r-i"></b></div>
+  </div>
+  <button class="btn main" id="again">Nova rodada</button>
+  <button class="btn" id="back">Alterar configurações</button>
+</section>
 
-    const STORAGE_KEY = "impostor_custom_themes_v2";
+<footer>Projeto recreativo, sem fins comerciais e sem vínculo com marcas, estúdios ou aplicativos. Nomes citados pertencem aos seus respectivos donos e aparecem apenas como referência.</footer>
+</main>
 
-    let state = {
-      playersCount: 4,
-      impostorsCount: 1,
-      playerNames: [],
-      hintMode: "specific",
-      selectedThemes: new Set(Object.keys(DEFAULT_THEMES)),
-      allThemes: {},
-      round: null,
-      currentTurn: 0,
-      hasPeekedCurrent: false
-    };
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Adicionar palavra">
+  <div class="panel">
+    <div class="t">Adicionar palavra</div>
+    <p class="note">Fica salva só neste navegador.</p>
+    <input id="ct" maxlength="30" placeholder="Tema (ex: Turma da faculdade)">
+    <input id="cw" maxlength="40" placeholder="Palavra secreta">
+    <input id="ch" maxlength="40" placeholder="Dica para o impostor (opcional)">
+    <div style="display:flex;gap:8px"><button class="btn" id="cx">Cancelar</button><button class="btn main" id="cs">Salvar</button></div>
+  </div>
+</div>
 
-    const screens = {
-      setup: document.getElementById("screen-setup"),
-      pass: document.getElementById("screen-pass"),
-      play: document.getElementById("screen-play")
-    };
+<script>
+// Formato: "Palavra|dica". Listas escritas para este jogo; as dicas são propositalmente vagas.
+const RAW = {
+"Filmes":["Titanic|Travessia","Matrix|Simulação","Jurassic Park|Parque","Shrek|Pântano","O Rei Leão|Savana","Toy Story|Prateleira","Interestelar|Tempo","Tubarão|Verão","Gladiador|Areia","Up|Viagem","Ratatouille|Cozinha","Clube da Luta|Porão","Forrest Gump|Banco de praça","Vingadores|Equipe","Star Wars|Galáxia","Procurando Nemo|Oceano"],
+"Séries":["Friends|Sofá","Breaking Bad|Laboratório","Stranger Things|Anos 80","Game of Thrones|Reinos","La Casa de Papel|Plano","The Office|Escritório","Round 6|Jogo","Lost|Mistério","Dark|Tempo","Peaky Blinders|Gangue","Vikings|Saque","Brooklyn Nine-Nine|Delegacia","Chernobyl|Desastre","Wandinha|Escola","Arcane|Cidade","Dexter|Segredo"],
+"Animes":["One Piece|Tripulação","Naruto|Vila","Death Note|Caderno","Dragon Ball|Torneio","Attack on Titan|Muralha","Demon Slayer|Floresta","Jujutsu Kaisen|Maldição","Hunter x Hunter|Exame","Bleach|Espíritos","Haikyuu|Quadra","Fullmetal Alchemist|Irmãos","Cavaleiros do Zodíaco|Armadura","Pokémon|Coleção","Chainsaw Man|Demônios","One Punch Man|Herói","Spy x Family|Disfarce"],
+"Games":["Minecraft|Cubos","Fortnite|Ilha","Among Us|Nave","Zelda|Aventura","Mario|Encanador","Pac-Man|Labirinto","Tetris|Encaixe","FIFA|Torneio","Roblox|Mundos","Stardew Valley|Colheita","Dark Souls|Desafio","Resident Evil|Mansão","Free Fire|Última vaga","Counter-Strike|Rodadas","Sonic|Velocidade","The Sims|Casa"],
+"Personagens":["Harry Potter|Escola","Sherlock Holmes|Deduções","Homem-Aranha|Cidade","Batman|Noite","Goku|Treino","Pikachu|Eletricidade","Mickey Mouse|Orelhas","Bob Esponja|Fundo do mar","Homer Simpson|Sofá","Gandalf|Viagem","Darth Vader|Pai","Capitão América|Era","Chapolin Colorado|Atrapalhado","Cebolinha|Plano infalível","Monica|Coelho","Chaves|Vila"],
+"Lugares":["Aeroporto|Espera","Hospital|Silêncio","Biblioteca|Cochichos","Academia|Rotina","Cinema|Escuro","Praia|Verão","Supermercado|Lista","Cemitério|Respeito","Parque de diversões|Fila","Delegacia|Ocorrência","Estádio|Multidão","Padaria|Madrugada","Shopping|Passeio","Farmácia|Balcão","Rodoviária|Despedida","Igreja|Domingo"],
+"Comidas":["Churrasco|Domingo","Pizza|Entrega","Sushi|Cuidado","Feijoada|Sábado","Hambúrguer|Lanche","Lasanha|Camadas","Pastel|Feira","Brigadeiro|Festa","Açaí|Tigela","Coxinha|Salgado","Pão de queijo|Café","Estrogonofe|Panela","Sorvete|Calor","Pipoca|Sessão","Pudim|Sobremesa","Tapioca|Chapa"],
+"Animais":["Camaleão|Disfarce","Tubarão|Mar","Coruja|Noite","Elefante|Gigante","Pinguim|Frio","Cachorro|Companhia","Gato|Soneca","Águia|Altura","Polvo|Esperto","Canguru|Pulos","Jacaré|Rio","Abelha|Trabalho","Girafa|Altura","Zebra|Padrão","Golfinho|Inteligente","Preguiça|Calma"],
+"Profissões":["Bombeiro|Emergência","Cirurgião|Precisão","Astronauta|Distância","Advogado|Argumentos","Arquiteto|Projeto","Piloto|Rotas","Cozinheiro|Pressão","Detetive|Dedução","Professor|Paciência","Fotógrafo|Olhar","Dentista|Cuidado","Veterinário|Paciente","Jornalista|Prazo","Programador|Lógica","Mecânico|Conserto","Garçom|Bandeja"],
+"Esportes":["Futebol|Torcida","Basquete|Quadra","Vôlei|Rede","Tênis|Set","Natação|Raia","Boxe|Round","Fórmula 1|Velocidade","Surfe|Mar","Skate|Manobra","Xadrez|Estratégia","Judô|Faixa","Ciclismo|Estrada","Golfe|Calma","Handebol|Quadra","Escalada|Altura","Boliche|Pista"],
+"Objetos":["Guarda-chuva|Tempo","Espelho|Imagem","Relógio|Hora","Fone de ouvido|Som","Mochila|Carga","Lanterna|Escuro","Tesoura|Corte","Travesseiro|Descanso","Cadeado|Proteção","Óculos|Visão","Carteira|Bolso","Carregador|Energia","Controle remoto|Sofá","Vassoura|Limpeza","Violão|Roda de amigos","Ventilador|Calor"],
+"Países":["Brasil|Tropical","Japão|Ilhas","Egito|Antigo","Itália|Culinária","França|Romance","Estados Unidos|Gigante","Austrália|Distante","Canadá|Frio","México|Festa","Argentina|Vizinho","Alemanha|Precisão","Portugal|Idioma","China|Populoso","Índia|Cores","Grécia|Mitos","Suíça|Montanhas"]
+};
+const BASE = {};
+for (const [t, list] of Object.entries(RAW)) BASE[t] = list.map(s => { const [w, h] = s.split("|"); return { w, h: h || t }; });
 
-    function showScreen(name) {
-      Object.values(screens).forEach(s => s.classList.remove("active"));
-      screens[name].classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+const KEY = "blefa_custom_v1";
+const MODES = [
+  ["specific", "Dica específica", "O impostor vê uma pista vaga"],
+  ["theme", "Só o tema", "O impostor sabe apenas a categoria"],
+  ["none", "Sem dica", "Modo difícil"]
+];
+const $ = id => document.getElementById(id);
+const st = { n: 4, imp: 1, names: [], mode: "specific", sel: new Set(), themes: {}, round: null, turn: 0, peeked: false, recent: [] };
 
-    function loadThemes() {
-      const merged = JSON.parse(JSON.stringify(DEFAULT_THEMES));
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        for (const [theme, items] of Object.entries(saved)) {
-          if (!merged[theme]) merged[theme] = [];
-          merged[theme].push(...items);
-        }
-      } catch (e) {
-        console.warn("Erro ao carregar temas personalizados:", e);
-      }
-      state.allThemes = merged;
-      state.selectedThemes = new Set(Object.keys(merged));
-    }
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  kids.forEach(k => e.append(k));
+  return e;
+}
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  $(id).classList.add("on");
+  window.scrollTo(0, 0);
+}
+function loadCustom() {
+  try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; }
+}
+function saveCustom(obj) {
+  try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) {}
+}
+function loadThemes() {
+  st.themes = JSON.parse(JSON.stringify(BASE));
+  const saved = loadCustom();
+  for (const [t, items] of Object.entries(saved)) {
+    if (!Array.isArray(items)) continue;
+    st.themes[t] = (st.themes[t] || []).concat(items.filter(i => i && typeof i.w === "string").map(i => ({ w: String(i.w), h: String(i.h || t) })));
+  }
+  st.sel = new Set(Object.keys(st.themes));
+}
 
-    function renderThemes() {
-      const grid = document.getElementById("themes-grid");
-      grid.innerHTML = "";
-      const keys = Object.keys(state.allThemes);
+function renderModes() {
+  const box = $("modes"); box.replaceChildren();
+  MODES.forEach(([id, name, desc]) => {
+    const b = el("button", { type: "button", className: "opt" }, el("div", {}, el("b", { textContent: name }), el("span", { textContent: desc })));
+    b.setAttribute("aria-pressed", st.mode === id);
+    b.onclick = () => { st.mode = id; renderModes(); };
+    box.append(b);
+  });
+}
+function renderThemes() {
+  const g = $("grid"); g.replaceChildren();
+  const keys = Object.keys(st.themes);
+  keys.forEach(t => {
+    const b = el("button", { type: "button", className: "th" }, el("span", { textContent: t }), el("span", { textContent: st.themes[t].length }));
+    b.setAttribute("aria-pressed", st.sel.has(t));
+    b.onclick = () => { st.sel.has(t) ? st.sel.delete(t) : st.sel.add(t); renderThemes(); };
+    g.append(b);
+  });
+  $("tc").textContent = st.sel.size + " de " + keys.length;
+}
+function renderNames() {
+  const box = $("names"); box.replaceChildren();
+  for (let i = 0; i < st.n; i++) {
+    const inp = el("input", { type: "text", maxLength: 20, placeholder: "Jogador " + (i + 1), value: st.names[i] || "" });
+    inp.setAttribute("aria-label", "Nome do jogador " + (i + 1));
+    inp.oninput = e => { st.names[i] = e.target.value; };
+    box.append(inp);
+  }
+}
+function maxImp() { return Math.max(1, Math.floor((st.n - 1) / 2)); }
+function counters() {
+  st.imp = Math.min(st.imp, maxImp());
+  $("pv").textContent = st.n; $("iv").textContent = st.imp;
+  renderNames();
+}
+$("p-").onclick = () => { if (st.n > 3) { st.n--; counters(); } };
+$("p+").onclick = () => { if (st.n < 20) { st.n++; counters(); } };
+$("i-").onclick = () => { if (st.imp > 1) { st.imp--; counters(); } };
+$("i+").onclick = () => { if (st.imp < maxImp()) { st.imp++; counters(); } };
+$("tn").onclick = () => { const o = $("names").classList.toggle("on"); $("tn").setAttribute("aria-expanded", o); };
+$("all").onclick = () => { st.sel = new Set(Object.keys(st.themes)); renderThemes(); };
+$("none").onclick = () => { st.sel.clear(); renderThemes(); };
+$("wipe").onclick = () => {
+  if (!confirm("Apagar todas as palavras que você adicionou?")) return;
+  saveCustom({}); loadThemes(); renderThemes();
+};
 
-      keys.forEach(theme => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const isSelected = state.selectedThemes.has(theme);
-        btn.className = "theme-btn" + (isSelected ? " selected" : "");
-        btn.innerHTML = `
-          <span>${theme}</span>
-          <span class="theme-count">${state.allThemes[theme].length}</span>
-        `;
-        btn.onclick = () => {
-          if (state.selectedThemes.has(theme)) {
-            state.selectedThemes.delete(theme);
-          } else {
-            state.selectedThemes.add(theme);
-          }
-          renderThemes();
-        };
-        grid.appendChild(btn);
-      });
+const modal = $("modal");
+$("add").onclick = () => { modal.classList.add("on"); $("ct").focus(); };
+$("cx").onclick = () => modal.classList.remove("on");
+document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("on"); });
+$("cs").onclick = () => {
+  const t = $("ct").value.trim().slice(0, 30), w = $("cw").value.trim().slice(0, 40), h = $("ch").value.trim().slice(0, 40);
+  if (!t || !w) return;
+  const entry = { w, h: h || t };
+  const saved = loadCustom();
+  (saved[t] = saved[t] || []).push(entry);
+  saveCustom(saved);
+  (st.themes[t] = st.themes[t] || []).push(entry);
+  st.sel.add(t);
+  ["ct", "cw", "ch"].forEach(i => $(i).value = "");
+  modal.classList.remove("on");
+  renderThemes();
+};
 
-      document.getElementById("selected-themes-count").textContent =
-        `${state.selectedThemes.size} de ${keys.length} selecionados`;
-    }
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
-    function renderNameInputs() {
-      const list = document.getElementById("names-list");
-      list.innerHTML = "";
-      for (let i = 0; i < state.playersCount; i++) {
-        const input = document.createElement("input");
-        input.type = "text";
-        input.className = "input-field";
-        input.placeholder = `Jogador ${i + 1}`;
-        input.value = state.playerNames[i] || "";
-        input.oninput = (e) => {
-          state.playerNames[i] = e.target.value;
-        };
-        list.appendChild(input);
-      }
-    }
+function startRound() {
+  const err = $("err");
+  if (st.sel.size === 0) { err.textContent = "Escolha pelo menos um tema."; return; }
+  err.textContent = "";
 
-    function updateCounters() {
-      const maxImpostors = Math.max(1, Math.floor((state.playersCount - 1) / 2));
-      if (state.impostorsCount > maxImpostors) {
-        state.impostorsCount = maxImpostors;
-      }
-      document.getElementById("val-players").textContent = state.playersCount;
-      document.getElementById("val-impostors").textContent = state.impostorsCount;
-      renderNameInputs();
-    }
+  const pool = [];
+  st.sel.forEach(t => st.themes[t].forEach(e => pool.push({ t, e, id: t + ":" + e.w })));
+  let fresh = pool.filter(p => !st.recent.includes(p.id));
+  if (fresh.length === 0) { st.recent = []; fresh = pool; }
+  const chosen = pick(fresh);
+  st.recent.push(chosen.id);
+  st.recent = st.recent.slice(-Math.min(40, Math.floor(pool.length / 2)));
 
-    document.getElementById("btn-players-minus").onclick = () => {
-      if (state.playersCount > 3) {
-        state.playersCount--;
-        updateCounters();
-      }
-    };
-    document.getElementById("btn-players-plus").onclick = () => {
-      if (state.playersCount < 20) {
-        state.playersCount++;
-        updateCounters();
-      }
-    };
-    document.getElementById("btn-impostors-minus").onclick = () => {
-      if (state.impostorsCount > 1) {
-        state.impostorsCount--;
-        updateCounters();
-      }
-    };
-    document.getElementById("btn-impostors-plus").onclick = () => {
-      const maxImpostors = Math.max(1, Math.floor((state.playersCount - 1) / 2));
-      if (state.impostorsCount < maxImpostors) {
-        state.impostorsCount++;
-        updateCounters();
-      }
-    };
+  const seen = {};
+  const raw = Array.from({ length: st.n }, (_, i) => (st.names[i] || "").trim() || "Jogador " + (i + 1));
+  const players = raw.map(n => { seen[n] = (seen[n] || 0) + 1; return seen[n] > 1 ? n + " (" + seen[n] + ")" : n; });
 
-    document.getElementById("toggle-names").onclick = () => {
-      document.getElementById("names-list").classList.toggle("open");
-    };
+  const idx = players.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
 
-    document.querySelectorAll(".mode-option").forEach(opt => {
-      opt.onclick = () => {
-        document.querySelectorAll(".mode-option").forEach(o => o.classList.remove("selected"));
-        opt.classList.add("selected");
-        state.hintMode = opt.dataset.mode;
-      };
-    });
+  let hint = "Sem dica";
+  if (st.mode === "specific") hint = chosen.e.h;
+  if (st.mode === "theme") hint = "Tema: " + chosen.t;
 
-    document.getElementById("btn-select-all").onclick = () => {
-      state.selectedThemes = new Set(Object.keys(state.allThemes));
-      renderThemes();
-    };
-    document.getElementById("btn-clear-all").onclick = () => {
-      state.selectedThemes.clear();
-      renderThemes();
-    };
+  st.round = { theme: chosen.t, word: chosen.e.w, hint, players, imps: new Set(idx.slice(0, st.imp)), starter: Math.floor(Math.random() * players.length) };
+  st.turn = 0;
+  prepTurn();
+  show("s-pass");
+}
 
-    const customModal = document.getElementById("custom-modal");
-    document.getElementById("btn-open-custom").onclick = () => customModal.classList.add("open");
-    document.getElementById("btn-close-custom").onclick = () => customModal.classList.remove("open");
+function prepTurn() {
+  const r = st.round, last = st.turn === r.players.length - 1;
+  st.peeked = false;
+  $("next").disabled = true;
+  $("next").textContent = last ? "Começar rodada" : "Próximo jogador";
+  $("prog").textContent = "Jogador " + (st.turn + 1) + " de " + r.players.length;
+  $("who").textContent = r.players[st.turn];
+  clearSecret();
+  $("cover").style.transform = "translateY(0)";
+}
+function clearSecret() { $("badge").textContent = ""; $("word").textContent = ""; $("hint").replaceChildren(); $("badge").className = "badge"; }
+function fillSecret() {
+  const r = st.round, imp = r.imps.has(st.turn), hint = $("hint");
+  hint.replaceChildren();
+  if (imp) {
+    $("badge").className = "badge no"; $("badge").textContent = "Você é o impostor";
+    $("word").textContent = "???";
+    if (st.mode === "none") hint.append("Sem dica. Ouça os outros com atenção.");
+    else hint.append("Sua pista:", el("br"), el("strong", { textContent: r.hint }));
+  } else {
+    $("badge").className = "badge ok"; $("badge").textContent = "Tema: " + r.theme;
+    $("word").textContent = r.word;
+    hint.append("Memorize e solte a carta antes de passar o celular.");
+  }
+}
 
-    document.getElementById("btn-save-custom").onclick = () => {
-      const theme = document.getElementById("custom-theme-input").value.trim();
-      const word = document.getElementById("custom-word-input").value.trim();
-      const hint = document.getElementById("custom-hint-input").value.trim();
+(function swipe() {
+  const c = $("cover");
+  let y0 = 0, on = false;
+  const MAX = 230;
+  function begin(y) { on = true; y0 = y; c.style.transition = "none"; fillSecret(); }
+  function move(y) {
+    if (!on) return;
+    const d = Math.max(-MAX, Math.min(0, y - y0));
+    c.style.transform = "translateY(" + d + "px)";
+    if (d < -70 && !st.peeked) { st.peeked = true; $("next").disabled = false; }
+  }
+  function end() {
+    if (!on) return;
+    on = false;
+    c.style.transition = "transform .25s ease";
+    c.style.transform = "translateY(0)";
+    setTimeout(() => { if (!on) clearSecret(); }, 260);
+  }
+  c.addEventListener("pointerdown", e => { c.setPointerCapture(e.pointerId); begin(e.clientY); });
+  c.addEventListener("pointermove", e => move(e.clientY));
+  c.addEventListener("pointerup", end);
+  c.addEventListener("pointercancel", end);
+  c.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && !on) { e.preventDefault(); begin(0); move(-MAX); }
+  });
+  c.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") end(); });
+})();
 
-      if (!theme || !word) return;
+$("go").onclick = startRound;
+$("again").onclick = startRound;
+$("abort").onclick = () => show("s-setup");
+$("back").onclick = () => show("s-setup");
+$("next").onclick = () => {
+  if (!st.peeked) return;
+  if (st.turn < st.round.players.length - 1) { st.turn++; prepTurn(); }
+  else { setupPlay(); show("s-play"); }
+};
 
-      const entry = { w: word, h: hint || theme };
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        if (!saved[theme]) saved[theme] = [];
-        saved[theme].push(entry);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      } catch (e) {}
+function setupPlay() {
+  const r = st.round;
+  $("starter").textContent = r.players[r.starter];
+  $("rbox").classList.remove("on");
+  $("rv").textContent = "Revelar resposta";
+  $("r-t").textContent = r.theme; $("r-w").textContent = r.word; $("r-h").textContent = r.hint;
+  $("r-i").textContent = Array.from(r.imps).map(i => r.players[i]).join(", ");
+}
+$("reroll").onclick = () => {
+  const r = st.round; let n = Math.floor(Math.random() * r.players.length);
+  if (n === r.starter) n = (n + 1) % r.players.length;
+  r.starter = n; $("starter").textContent = r.players[n];
+};
+$("rv").onclick = () => {
+  const o = $("rbox").classList.toggle("on");
+  $("rv").textContent = o ? "Ocultar resposta" : "Revelar resposta";
+};
 
-      if (!state.allThemes[theme]) state.allThemes[theme] = [];
-      state.allThemes[theme].push(entry);
-      state.selectedThemes.add(theme);
-
-      document.getElementById("custom-theme-input").value = "";
-      document.getElementById("custom-word-input").value = "";
-      document.getElementById("custom-hint-input").value = "";
-      customModal.classList.remove("open");
-      renderThemes();
-    };
-
-    function startRound() {
-      const errorEl = document.getElementById("setup-error");
-      if (state.selectedThemes.size === 0) {
-        errorEl.textContent = "Selecione pelo menos 1 tema para começar.";
-        errorEl.style.display = "block";
-        return;
-      }
-      errorEl.style.display = "none";
-
-      const chosenThemes = Array.from(state.selectedThemes);
-      const randomTheme = chosenThemes[Math.floor(Math.random() * chosenThemes.length)];
-      const wordsList = state.allThemes[randomTheme];
-      const randomEntry = wordsList[Math.floor(Math.random() * wordsList.length)];
-
-      const players = [];
-      for (let i = 0; i < state.playersCount; i++) {
-        const customName = (state.playerNames[i] || "").trim();
-        players.push(customName || `Jogador ${i + 1}`);
-      }
-
-      const indices = Array.from({ length: state.playersCount }, (_, i) => i);
-      for (let i = indices.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [indices[i], indices[j]] = [indices[j], indices[i]];
-      }
-      const impostorSet = new Set(indices.slice(0, state.impostorsCount));
-
-      let activeHintText = "Sem dica nesta rodada";
-      if (state.hintMode === "specific") {
-        activeHintText = randomEntry.h;
-      } else if (state.hintMode === "theme") {
-        activeHintText = `Tema: ${randomTheme}`;
-      }
-
-      state.round = {
-        theme: randomTheme,
-        word: randomEntry.w,
-        specificHint: randomEntry.h,
-        activeHintText,
-        players,
-        impostorSet,
-        starterIndex: Math.floor(Math.random() * state.playersCount)
-      };
-
-      state.currentTurn = 0;
-      prepareTurnScreen();
-      showScreen("pass");
-    }
-
-    function prepareTurnScreen() {
-      const { players, impostorSet, word, theme, activeHintText } = state.round;
-      const idx = state.currentTurn;
-      const isImpostor = impostorSet.has(idx);
-
-      state.hasPeekedCurrent = false;
-      const nextBtn = document.getElementById("btn-next-player");
-      nextBtn.disabled = true;
-      nextBtn.style.opacity = "0.45";
-      nextBtn.textContent = idx === players.length - 1 ? "Começar Rodada" : "Próximo Jogador";
-
-      document.getElementById("pass-progress").textContent = `Jogador ${idx + 1} de ${players.length}`;
-      document.getElementById("pass-player-name").textContent = players[idx];
-
-      const badge = document.getElementById("secret-badge");
-      const wordEl = document.getElementById("secret-word");
-      const hintEl = document.getElementById("secret-hint");
-
-      if (isImpostor) {
-        badge.className = "role-badge impostor";
-        badge.textContent = "Você é o Impostor!";
-        wordEl.textContent = "???";
-        if (state.hintMode === "none") {
-          hintEl.innerHTML = "Nenhuma dica ativa. Ouça os outros com atenção!";
-        } else {
-          hintEl.innerHTML = `Sua dica para blefar:<br><strong>${activeHintText}</strong>`;
-        }
-      } else {
-        badge.className = "role-badge citizen";
-        badge.textContent = `Tema: ${theme}`;
-        wordEl.textContent = word;
-        hintEl.innerHTML = "Memorize a palavra e solte a carta antes de passar o celular.";
-      }
-
-      const cover = document.getElementById("cover-card");
-      cover.style.transition = "none";
-      cover.style.transform = "translateY(0px)";
-    }
-
-    (function setupCardSwipe() {
-      const cover = document.getElementById("cover-card");
-      let startY = 0;
-      let currentY = 0;
-      let dragging = false;
-
-      function onStart(y) {
-        dragging = true;
-        startY = y;
-        cover.style.transition = "none";
-      }
-
-      function onMove(y) {
-        if (!dragging) return;
-        const deltaY = y - startY;
-        currentY = Math.max(-235, Math.min(0, deltaY));
-        cover.style.transform = `translateY(${currentY}px)`;
-
-        if (currentY < -75 && !state.hasPeekedCurrent) {
-          state.hasPeekedCurrent = true;
-          const nextBtn = document.getElementById("btn-next-player");
-          nextBtn.disabled = false;
-          nextBtn.style.opacity = "1";
-        }
-      }
-
-      function onEnd() {
-        if (!dragging) return;
-        dragging = false;
-        cover.style.transition = "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)";
-        cover.style.transform = "translateY(0px)";
-        currentY = 0;
-      }
-
-      cover.addEventListener("touchstart", (e) => onStart(e.touches[0].clientY), { passive: true });
-      cover.addEventListener("touchmove", (e) => onMove(e.touches[0].clientY), { passive: true });
-      cover.addEventListener("touchend", onEnd);
-      cover.addEventListener("touchcancel", onEnd);
-
-      cover.addEventListener("mousedown", (e) => onStart(e.clientY));
-      window.addEventListener("mousemove", (e) => onMove(e.clientY));
-      window.addEventListener("mouseup", onEnd);
-    })();
-
-    document.getElementById("btn-start-game").onclick = startRound;
-
-    document.getElementById("btn-next-player").onclick = () => {
-      if (!state.hasPeekedCurrent) return;
-      if (state.currentTurn < state.round.players.length - 1) {
-        state.currentTurn++;
-        prepareTurnScreen();
-      } else {
-        setupPlayScreen();
-        showScreen("play");
-      }
-    };
-
-    function setupPlayScreen() {
-      const { players, starterIndex, theme, word, activeHintText, impostorSet } = state.round;
-      document.getElementById("starter-player-name").textContent = players[starterIndex];
-
-      const revealBox = document.getElementById("reveal-box");
-      revealBox.classList.remove("open");
-      document.getElementById("btn-toggle-reveal").textContent = "Revelar Impostor e Palavra";
-
-      document.getElementById("rev-theme").textContent = theme;
-      document.getElementById("rev-word").textContent = word;
-      document.getElementById("rev-hint").textContent = activeHintText;
-
-      const impostorNames = Array.from(impostorSet).map(i => players[i]).join(", ");
-      document.getElementById("rev-impostors").textContent = impostorNames;
-    }
-
-    document.getElementById("btn-reroll-starter").onclick = () => {
-      const total = state.round.players.length;
-      if (total <= 1) return;
-      let nextIdx = Math.floor(Math.random() * total);
-      if (nextIdx === state.round.starterIndex) {
-        nextIdx = (nextIdx + 1) % total;
-      }
-      state.round.starterIndex = nextIdx;
-      document.getElementById("starter-player-name").textContent = state.round.players[nextIdx];
-    };
-
-    document.getElementById("btn-toggle-reveal").onclick = () => {
-      const box = document.getElementById("reveal-box");
-      const btn = document.getElementById("btn-toggle-reveal");
-      const isOpen = box.classList.toggle("open");
-      btn.textContent = isOpen ? "Ocultar Resposta" : "Revelar Impostor e Palavra";
-    };
-
-    document.getElementById("btn-play-again").onclick = startRound;
-    document.getElementById("btn-back-setup").onclick = () => showScreen("setup");
-    document.getElementById("btn-abort-game").onclick = () => showScreen("setup");
-
-    loadThemes();
-    updateCounters();
-    renderThemes();
-  </script>
+loadThemes(); renderModes(); counters(); renderThemes();
+</script>
 </body>
 </html>
