@@ -1,17 +1,31 @@
-# 🕵️ Jogo do Impostor
+# 🕵️ Quem blefa?
 
-Aplicação web simples e gratuita de **Jogo do Impostor** para jogar presencialmente em grupo usando apenas um celular (passando o aparelho na roda).
+Jogo de blefe em grupo para jogar presencialmente, usando apenas um celular que passa de mão em mão. Gratuito, roda direto no navegador e não precisa de instalação nem de cadastro.
 
-🔗 **Jogar agora:** [Acesse o jogo pelo navegador](https://carloseduardo-j.github.io/jogo-impostor/)
+🔗 **Jogar agora:** [Acesse pelo navegador](https://carloseduardo-j.github.io/jogo-impostor/)
 
 ## Como funciona
-1. Escolha a quantidade de jogadores, impostores e os temas desejados (entre 20 categorias disponíveis).
-2. Passe o celular para cada jogador arrastar a carta para cima e visualizar sua palavra secreta (ou descobrir se é o impostor).
-3. Após todos verem seus papéis, o grupo faz rodadas de dicas/perguntas para tentar identificar quem está blefando.
 
-## Tecnologias utilizadas
-* HTML5, CSS3 e JavaScript puro (arquivo único `index.html`, sem necessidade de backend).
-* Hospedado via GitHub Pages.
+1. Escolha o número de jogadores e de impostores, o tipo de dica e os temas.
+2. Passe o celular na roda. Cada jogador segura e arrasta a carta para cima para ver sua palavra secreta (ou descobrir que é o impostor) e solta para escondê-la de novo.
+3. O app sorteia quem começa. Cada um diz uma palavra ou frase curta ligada ao segredo, e o impostor tenta se misturar.
+4. No fim, o grupo vota em quem acha que está blefando e revela a resposta.
 
----
-*Projeto recreativo, sem fins comerciais e sem vínculo com marcas ou aplicativos comerciais.*
+## Recursos
+
+- 12 temas prontos (filmes, séries, animes, games, personagens, lugares, comidas e mais)
+- Palavras e temas personalizados, salvos apenas no navegador de quem criou
+- Três modos de dica para o impostor: dica específica, só o tema ou sem dica
+- Nomes personalizados para os jogadores
+- Sorteio de quem começa a rodada
+- Evita repetir as palavras das últimas rodadas
+
+## Tecnologias
+
+HTML, CSS e JavaScript puros em um único arquivo (`index.html`), sem backend e sem coleta de dados. Hospedado no GitHub Pages.
+
+## Sobre o projeto
+
+Projeto recreativo, criado para diversão entre amigos, **sem fins comerciais** e sem qualquer vínculo com marcas, estúdios ou aplicativos. Não há anúncios, vendas ou doações. Os nomes citados nas listas de palavras pertencem aos seus respectivos donos e aparecem apenas como referência. O código e as listas de palavras foram escritos para este projeto.
+
+Se algum conteúdo incomodar alguém, abra uma *issue* e ele será removido.
